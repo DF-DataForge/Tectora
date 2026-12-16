@@ -22,6 +22,7 @@ contractors.
 | [`tectora_sale_bom`](tectora_sale_bom/) | Bill of materials made to measure per order line: adapt the components of a works item on the quotation (per sold unit or fixed per line, with cost, margin and computed price); the material list uses them instead of the product's, and they can be saved as the product's default bill of materials. Installs itself with `tectora_roof` and `tectora_boms`. |
 | [`tectora_purchase`](tectora_purchase/) | Orders the material list at the configured vendors: two logistic routes (dropship to the site, delivery to the warehouse) and one-click purchase orders from the material need overview. Installs itself with Purchase, Inventory and Dropshipping. |
 | [`tectora_purchase_portal`](tectora_purchase_portal/) | The three logistic lists of a site (pick-up at the own warehouse, receipts at the warehouse, dropship on site) on the employee portal, with their PDF. Installs itself with both. |
+| [`tectora_knowledge`](tectora_knowledge/) | Kennisplatform: artikels met schermafbeeldingen en instructievideo's per categorie en doelgroep, met leesbevestiging; ook op het medewerkersportaal (`/my/kennis`). Bevat het go-live-plan, de operationele workflow en de handleidingen per stap. Installed by hand. |
 
 The application originates from the standalone BROOF app
 (React + Express + PostgreSQL), which was rewritten as a native Odoo module

@@ -1,0 +1,7 @@
+id,name,model_id,group_id/id,operation,domain
+access_tectora_knowledge_category_user,tectora.knowledge.category user,tectora.knowledge.category,base.group_user,r,
+access_tectora_knowledge_category_admin,tectora.knowledge.category admin,tectora.knowledge.category,base.group_system,crud,
+access_tectora_knowledge_audience_user,tectora.knowledge.audience user,tectora.knowledge.audience,base.group_user,r,
+access_tectora_knowledge_audience_admin,tectora.knowledge.audience admin,tectora.knowledge.audience,base.group_system,crud,
+access_tectora_knowledge_article_user,tectora.knowledge.article user,tectora.knowledge.article,base.group_user,r,
+access_tectora_knowledge_article_admin,tectora.knowledge.article admin,tectora.knowledge.article,base.group_system,crud,

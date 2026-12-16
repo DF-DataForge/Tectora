@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="portal_breadcrumbs_knowledge" name="Portaal: kruimelpad kennisplatform"
+              inherit_id="portal.portal_breadcrumbs" priority="35">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <li t-if="page_name == 'tectora_knowledge'" class="breadcrumb-item active">Kennisplatform</li>
+            <li t-if="page_name == 'tectora_knowledge_article'" class="breadcrumb-item">
+                <a href="/my/kennis">Kennisplatform</a>
+            </li>
+            <li t-if="page_name == 'tectora_knowledge_article' and article" class="breadcrumb-item active">
+                <t t-out="article.name"/>
+            </li>
+        </xpath>
+    </template>
+
+    <template id="portal_knowledge" name="Portaal: Kennisplatform">
+        <t t-call="portal.portal_layout">
+            <div class="o_tectora_knowledge_portal">
+                <h3 class="mb-3">Kennisplatform</h3>
+                <div t-if="not articles" class="alert alert-info" role="status">
+                    Er staan nog geen handleidingen klaar.
+                </div>
+                <t t-foreach="categories" t-as="category">
+                    <h5 class="mt-4 mb-2" t-out="category.name"/>
+                    <div class="list-group">
+                        <a t-foreach="articles.filtered(lambda a: a.category_id == category)" t-as="article"
+                           t-attf-href="/my/kennis/#{article.id}"
+                           class="list-group-item list-group-item-action">
+                            <div class="d-flex align-items-start">
+                                <strong class="flex-grow-1" t-out="article.name"/>
+                                <span t-if="article.video_url" class="badge text-bg-primary ms-2">Video</span>
+                                <span t-if="article in read_articles" class="badge text-bg-success ms-2">Gelezen</span>
+                            </div>
+                            <div t-if="article.summary" class="text-muted small" t-out="article.summary"/>
+                        </a>
+                    </div>
+                </t>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_knowledge_article" name="Portaal: artikel kennisplatform">
+        <t t-call="portal.portal_layout">
+            <div class="o_tectora_knowledge_portal">
+                <h3 class="mb-1" t-out="article.name"/>
+                <p t-if="article.summary" class="text-muted" t-out="article.summary"/>
+                <t t-if="article.video_url" t-out="article.video_embed"/>
+                <div class="o_tectora_knowledge_body" t-out="article.body"/>
+                <form t-if="not is_read" t-attf-action="/my/kennis/#{article.id}/gelezen" method="post" class="my-4">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <button type="submit" class="btn btn-primary">Gelezen en begrepen</button>
+                </form>
+                <div t-else="" class="alert alert-success my-4" role="status">Je hebt dit artikel gelezen.</div>
+            </div>
+        </t>
+    </template>
+
+</odoo>

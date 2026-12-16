@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- The card on the portal home, shown once an article is published on
+         the portal (counted in controllers/portal.py). -->
+    <record id="portal_entry_knowledge" model="portal.entry">
+        <field name="name">Kennisplatform</field>
+        <field name="description">Handleidingen en instructievideo's voor de werf</field>
+        <field name="url">/my/kennis</field>
+        <field name="image" type="bytes" file="tectora_knowledge/static/description/icon.png"/>
+        <field name="placeholder_count">tectora_knowledge_count</field>
+        <field name="category">service_category</field>
+        <field name="sequence" eval="6"/>
+    </record>
+</odoo>

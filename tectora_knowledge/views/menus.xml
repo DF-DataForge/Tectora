@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_tectora_knowledge_root"
+              name="Kennisplatform"
+              web_icon="tectora_knowledge,static/description/icon.png"
+              sequence="6"/>
+
+    <menuitem id="menu_tectora_knowledge_articles"
+              name="Artikels"
+              parent="menu_tectora_knowledge_root"
+              action="action_tectora_knowledge_article"
+              sequence="10"/>
+
+    <menuitem id="menu_tectora_knowledge_videos"
+              name="Instructievideo's"
+              parent="menu_tectora_knowledge_root"
+              action="action_tectora_knowledge_video"
+              sequence="20"/>
+
+    <menuitem id="menu_tectora_knowledge_config"
+              name="Configuratie"
+              parent="menu_tectora_knowledge_root"
+              groups="base.group_system"
+              sequence="90"/>
+
+    <menuitem id="menu_tectora_knowledge_categories"
+              name="Categorieën"
+              parent="menu_tectora_knowledge_config"
+              action="action_tectora_knowledge_category"
+              sequence="10"/>
+
+    <menuitem id="menu_tectora_knowledge_audiences"
+              name="Doelgroepen"
+              parent="menu_tectora_knowledge_config"
+              action="action_tectora_knowledge_audience"
+              sequence="20"/>
+
+</odoo>
