@@ -26,7 +26,6 @@ summary: Het overzicht voor key users: waar je elk onderdeel van het platform in
 | Projectfases en taaksjablonen | Project › Configuratie | projectleiding |
 | Bestellijst-onderdelen | Project › Configuratie | aankoop |
 | Logistieke routes | Inkoop › Configuratie › Logistieke routes | aankoop |
-| Kennisplatform: categorieën, doelgroepen | Kennisplatform › Configuratie | beheer |
 
 ## Tectora Dakmeting
 

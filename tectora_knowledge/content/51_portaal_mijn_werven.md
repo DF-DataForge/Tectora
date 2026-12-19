@@ -8,7 +8,6 @@ video: video/portaal.mp4
 video_state: recording
 duration: 1:10
 script: docs/video_scripts/11_medewerkersportaal.md
-portal: 1
 ---
 
 ## Inloggen

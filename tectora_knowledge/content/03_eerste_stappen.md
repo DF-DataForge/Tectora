@@ -27,7 +27,7 @@ Dakwerkers gebruiken het medewerkersportaal: zie de artikels onder
 | **Inkoop** en **Voorraad** | bestellingen, ontvangsten, leveringen |
 | **Facturatie** | facturen en betalingen |
 | **Werknemers** en **Urenstaten** | medewerkers, portaaltoegang, uren |
-| **Kennisplatform** | deze handleidingen en de instructievideo's |
+| **Kennis** | deze handleidingen en de instructievideo's (onder *Tectora Kennisplatform*) |
 
 ## Lijsten, kaarten en formulieren
 
@@ -62,6 +62,6 @@ de CRM geeft **Mijn activiteiten** hetzelfde per opportuniteit.
 
 ## Hulp nodig?
 
-1. Zoek in het **Kennisplatform** (zoekbalk bovenaan, of de categorie links).
+1. Zoek in de app **Kennis** (zoekbalk bovenaan, of de boom links onder *Tectora Kennisplatform*).
 2. Vraag het aan de **key user** van je domein.
 3. De key user beslist of het een vraag voor Data Forge is.
