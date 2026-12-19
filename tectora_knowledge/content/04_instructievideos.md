@@ -6,15 +6,16 @@ audience: audience_keyuser
 summary: Hoe Tectora de definitieve video's met voice-over maakt, vertrekkend van de scripts en de schermopnames.
 ---
 
-Bij de artikels staan twee dingen klaar: het **videoscript** (tabblad
-*Videoscript* van het artikel) en, waar vermeld, een **schermopname zonder
-stem**. De definitieve versie met voice-over neemt Tectora zelf op, op de
-eigen omgeving.
+Bij de artikels staan twee dingen klaar: het **videoscript** (onderaan het
+artikel, onder de kop *Videoscript*) en, waar vermeld, een **schermopname
+zonder stem** bovenaan. De definitieve versie met voice-over neemt Tectora
+zelf op, op de eigen omgeving.
 
 ## Overzicht van de video's
 
-Open **Kennisplatform › Instructievideo's**: de lijst is gegroepeerd per
-status.
+Werk deze tabel bij telkens een video definitief is.
+
+{{video_table}}
 
 | Status | Betekenis |
 |---|---|
@@ -56,15 +57,16 @@ nooit op live.
 ## Publiceren
 
 1. Zet de video op het videokanaal van Tectora als **niet vermeld** (alleen
-   wie de link heeft kan kijken), of bezorg het bestand aan Data Forge.
-2. Open het artikel en plak de link in het veld **Video**. YouTube- en
-   Vimeo-links en mp4-bestanden worden in het artikel afgespeeld.
-3. Zet **Status video** op *Definitieve video* en vul de **duur** in.
-4. Klopt het script niet meer met wat je opnam, pas dan ook het tabblad
-   *Videoscript* aan.
+   wie de link heeft kan kijken).
+2. Open het artikel in de app **Kennis**, verwijder de schermopname bovenaan
+   en plak de link van de video op een lege regel: Odoo biedt aan om de video
+   in te sluiten.
+3. Zet de video in de tabel hierboven op *Definitieve video*.
+4. Klopt het script niet meer met wat je opnam, pas dan ook de sectie
+   *Videoscript* onderaan het artikel aan.
 
 ## Onderhoud
 
 Verandert een scherm na een update, dan past de key user eerst het artikel
-en de schermafbeelding aan, en zet de video terug op *Script klaar* tot hij
-opnieuw opgenomen is.
+en de schermafbeelding aan, en zet de video in de tabel terug op *Script
+klaar* tot hij opnieuw opgenomen is.

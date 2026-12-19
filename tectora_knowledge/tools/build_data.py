@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """Build data/knowledge_article_data.xml from the Markdown articles in
-content/.
+content/: articles of Odoo's Knowledge app (``knowledge.article``).
 
     pip install markdown
     python3 tectora_knowledge/tools/build_data.py
+
+The tree: one root article (workspace), an article per category under it and
+the articles of content/ under their category.
 
 Every article is one ``content/NN_name.md`` file: a header between two
 ``---`` lines, then the text.
@@ -12,19 +15,24 @@ Every article is one ``content/NN_name.md`` file: a header between two
     ---
     id: article_crm                      (xml id, unique)
     title: CRM: van lead tot opportuniteit
-    category: category_sales             (xml id from knowledge_category_data.xml)
-    audience: audience_sales, audience_all
+    category: category_sales             (a key of CATEGORIES below)
+    audience: audience_sales, audience_all   (keys of AUDIENCES below)
     summary: one line
     video: video/crm.mp4                 (file under static/, or a full link)
     video_state: recording               (none | script | recording | final)
     duration: 1:30
     script: docs/video_scripts/01_crm.md (the video's script, from the repo root)
-    portal: 1                            (readable on the employee portal)
+    locked: 1                            (locked against edits by accident)
     ---
 
 Images are written relative to the Markdown file (``../static/img/x.png``),
 so the articles read on GitHub too; they become ``/tectora_knowledge/static/…``
-in Odoo. The file order is the order of the articles.
+in Odoo. The file order is the order of the articles. ``{{video_table}}`` in
+a text becomes the table of all videos with their status.
+
+Only fields the Knowledge app has had for years are written (name, body,
+icon, sequence, parent_id, internal_permission, is_locked), and the body is
+plain HTML that survives Odoo's sanitizer.
 
 The data file loads once (noupdate): an existing database keeps its articles
 as they were edited in Odoo.
@@ -81,55 +89,165 @@ def cdata(html):
     return "<![CDATA[%s]]>" % html.replace("]]>", "]]&gt;")
 
 
-def record(meta, body, sequence):
-    fields = [
-        '<field name="name">%s</field>' % escape(meta["title"]),
-        '<field name="sequence">%d</field>' % sequence,
-        '<field name="category_id" ref="%s"/>' % meta["category"],
-    ]
-    audience = [a.strip() for a in meta.get("audience", "").split(",") if a.strip()]
-    if audience:
-        fields.append(
-            '<field name="audience_ids" eval="[Command.set([%s])]"/>'
-            % ", ".join("ref('%s')" % a for a in audience)
-        )
-    if meta.get("summary"):
-        fields.append('<field name="summary">%s</field>' % escape(meta["summary"]))
+ROOT = "article_root"
+ROOT_BODY = """
+<p>De handleidingen, werkwijzen en instructievideo's van het Tectora-platform.</p>
+<ul>
+%s
+</ul>
+<p>Nieuw op het platform? Begin bij <strong>Go-live</strong> en
+<strong>Werkwijze</strong>, lees daarna de artikels van je eigen rol. Bovenaan
+elk artikel staat voor wie het bedoeld is.</p>
+"""
+
+# key: (title, icon, what is in it)
+CATEGORIES = {
+    "category_golive": ("Go-live", "🚀", "het plan naar de go-live, eerste stappen en de instructievideo's"),
+    "category_workflow": ("Werkwijze", "🔄", "de operationele workflow van aanvraag tot factuur"),
+    "category_sales": ("Verkoop", "🤝", "CRM, afspraken en offertes"),
+    "category_roof": ("Dakmeting en calculatie", "📐", "opmeten, producten toewijzen, van meting naar offerte, stuklijst"),
+    "category_project": ("Project en planning", "📅", "projectdashboard, taken en planning"),
+    "category_material": ("Materiaal en inkoop", "📦", "materiaallijst, bestellen en leveren"),
+    "category_site": ("Werf en portaal", "👷", "het medewerkersportaal, uren en uitvoeringsverslag"),
+    "category_admin": ("Beheer", "⚙️", "instellingen, import, facturatie en deze kennisbank"),
+}
+
+AUDIENCES = {
+    "audience_all": "Iedereen",
+    "audience_sales": "Verkoop",
+    "audience_calc": "Calculatie",
+    "audience_pm": "Projectleiding",
+    "audience_planning": "Planning",
+    "audience_purchase": "Aankoop en magazijn",
+    "audience_roofer": "Dakwerkers",
+    "audience_admin": "Administratie",
+    "audience_keyuser": "Key users en beheer",
+}
+
+VIDEO_STATES = {
+    "script": "Script klaar, nog op te nemen",
+    "recording": "Schermopname zonder stem",
+    "final": "Definitieve video",
+}
+
+
+def video_state(meta):
+    return meta.get("video_state") or ("script" if meta.get("script") else "none")
+
+
+def video_html(meta):
+    """The video on top of the article: a player for a file of the module, a
+    link for anything else (the editor embeds YouTube and Vimeo itself)."""
     video = meta.get("video")
-    if video:
-        if not video.startswith(("http://", "https://", "/")):
-            if not (MODULE / "static" / video).exists():
-                sys.exit("%s: video %s does not exist" % (meta["id"], video))
-            video = "/tectora_knowledge/static/" + video
-        fields.append('<field name="video_url">%s</field>' % escape(video))
-    state = meta.get("video_state") or ("script" if meta.get("script") else "none")
-    fields.append('<field name="video_state">%s</field>' % state)
+    if not video:
+        return ""
+    note = VIDEO_STATES[video_state(meta)]
     if meta.get("duration"):
-        fields.append('<field name="video_duration">%s</field>' % escape(meta["duration"]))
-    if meta.get("portal"):
-        fields.append('<field name="portal_published" eval="True"/>')
+        note += ", " + meta["duration"]
+    if video.startswith(("http://", "https://")):
+        return '<h2>Instructievideo</h2>\n<p><a href="%s">Bekijk de video</a> (%s)</p>\n' % (
+            escape(video), escape(note))
+    if not (MODULE / "static" / video).exists():
+        sys.exit("%s: video %s does not exist" % (meta["id"], video))
+    url = "/tectora_knowledge/static/" + video
+    return (
+        '<h2>Instructievideo</h2>\n'
+        '<p><video controls="controls" preload="metadata" style="max-width:100%%" src="%s"></video></p>\n'
+        '<p><a href="%s">Open de video in een nieuw venster</a> (%s)</p>\n' % (url, url, escape(note))
+    )
+
+
+def video_table(articles):
+    rows = [
+        "<tr><td>%s</td><td>%s</td><td>%s</td></tr>"
+        % (escape(meta["title"]), escape(meta.get("duration", "")), VIDEO_STATES[video_state(meta)])
+        for meta, _body in articles if video_state(meta) != "none"
+    ]
+    return (
+        '<table class="table table-sm"><thead><tr><th>Artikel</th><th>Duur</th>'
+        "<th>Status</th></tr></thead><tbody>\n%s\n</tbody></table>" % "\n".join(rows)
+    )
+
+
+def article_html(meta, body, articles):
+    parts = []
+    if meta.get("summary"):
+        parts.append("<p><em>%s</em></p>" % escape(meta["summary"]))
+    audience = [a.strip() for a in meta.get("audience", "").split(",") if a.strip()]
+    for key in audience:
+        if key not in AUDIENCES:
+            sys.exit("%s: unknown audience %s" % (meta["id"], key))
+    if audience:
+        parts.append("<p><strong>Voor wie:</strong> %s</p>" % escape(", ".join(AUDIENCES[a] for a in audience)))
+    parts.append(video_html(meta))
     html = to_html(body)
+    if "{{video_table}}" in html:
+        html = html.replace("<p>{{video_table}}</p>", video_table(articles))
     for image in re.findall(r'src="/tectora_knowledge/static/([^"]+)"', html):
         if not (MODULE / "static" / image).exists():
             sys.exit("%s: image %s does not exist" % (meta["id"], image))
-    fields.append('<field name="body">%s</field>' % cdata(html))
+    parts.append(html)
     if meta.get("script"):
-        fields.append(
-            '<field name="video_script">%s</field>' % cdata(script_html(meta["script"]))
-        )
-    return '    <record id="%s" model="tectora.knowledge.article">\n        %s\n    </record>\n' % (
-        meta["id"], "\n        ".join(fields),
+        script = script_html(meta["script"])
+        script = re.sub(r"<(/?)h3", r"<\1h4", script)
+        script = re.sub(r"<(/?)h2", r"<\1h3", script)
+        parts.append("<hr>\n<h2>Videoscript</h2>\n" + script)
+    return "\n".join(part for part in parts if part)
+
+
+def record(xmlid, name, body, sequence, parent=None, icon=None, locked=False):
+    fields = [
+        '<field name="name">%s</field>' % escape(name),
+        '<field name="sequence">%d</field>' % sequence,
+    ]
+    if icon:
+        fields.append('<field name="icon">%s</field>' % icon)
+    if parent:
+        fields.append('<field name="parent_id" ref="%s"/>' % parent)
+    else:
+        # A root article of the workspace: every internal user reads and writes.
+        fields.append('<field name="internal_permission">write</field>')
+    if locked:
+        fields.append('<field name="is_locked" eval="True"/>')
+    fields.append('<field name="body">%s</field>' % cdata(body))
+    return '    <record id="%s" model="knowledge.article">\n        %s\n    </record>\n' % (
+        xmlid, "\n        ".join(fields),
     )
 
 
 def main():
-    records, seen = [], set()
-    for sequence, path in enumerate(sorted(CONTENT.glob("*.md")), start=1):
+    articles, seen = [], set()
+    for path in sorted(CONTENT.glob("*.md")):
         meta, body = read_article(path)
-        if meta["id"] in seen:
+        if meta["id"] in seen or meta["id"] == ROOT or meta["id"] in CATEGORIES:
             sys.exit("%s: id %s is used twice" % (path.name, meta["id"]))
+        if meta["category"] not in CATEGORIES:
+            sys.exit("%s: unknown category %s" % (path.name, meta["category"]))
         seen.add(meta["id"])
-        records.append(record(meta, body, sequence * 10))
+        articles.append((meta, body))
+
+    records = [record(
+        ROOT, "Tectora Kennisplatform",
+        ROOT_BODY % "\n".join(
+            "<li><strong>%s</strong>: %s</li>" % (escape(title), escape(about))
+            for title, _icon, about in CATEGORIES.values()
+        ),
+        10, icon="📘",
+    )]
+    for number, (key, (title, icon, about)) in enumerate(CATEGORIES.items(), start=1):
+        children = [meta["title"] for meta, _body in articles if meta["category"] == key]
+        if not children:
+            sys.exit("category %s has no article" % key)
+        body = "<p>%s.</p>\n<ul>\n%s\n</ul>" % (
+            escape(about[0].upper() + about[1:]),
+            "\n".join("<li>%s</li>" % escape(child) for child in children),
+        )
+        records.append(record(key, title, body, number * 10, parent=ROOT, icon=icon))
+    for number, (meta, body) in enumerate(articles, start=1):
+        records.append(record(
+            meta["id"], meta["title"], article_html(meta, body, articles), number * 10,
+            parent=meta["category"], locked=bool(meta.get("locked")),
+        ))
     TARGET.write_text(
         '<?xml version="1.0" encoding="utf-8"?>\n'
         "<!-- Generated by tools/build_data.py from content/*.md: edit those. -->\n"

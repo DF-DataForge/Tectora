@@ -1,67 +1,62 @@
 ---
 id: article_knowledge_admin
-title: Het Kennisplatform gebruiken en beheren
+title: De kennisbank gebruiken en beheren
 category: category_admin
 audience: audience_all, audience_keyuser
-summary: Artikels vinden en als gelezen markeren; voor beheerders: schrijven, video's koppelen en op het portaal zetten.
+summary: Artikels vinden in de app Kennis; voor key users: schrijven, video's insluiten en delen met de dakwerkers.
 ---
+
+De handleidingen van Tectora staan in de standaard-app **Kennis** van Odoo,
+onder het artikel **Tectora Kennisplatform** in de werkruimte.
 
 ## Gebruiken
 
-Open de app **Kennisplatform**. De artikels staan per categorie.
-
-* Links filter je op **categorie** en op **Voor wie** (jouw rol).
-* De zoekbalk zoekt in titel, samenvatting en tekst.
-* De filter **Nog te lezen** toont wat je nog niet gelezen hebt.
-* Open een artikel, bekijk de video en klik bovenaan **Markeer als gelezen**.
-
-![Het Kennisplatform: artikels per categorie](../static/img/kennis_overzicht.png)
-
-![Een artikel met de schermopname](../static/img/kennis_artikel.png)
-
-Dakwerkers vinden hun artikels op het medewerkersportaal, onder
-**Kennisplatform**, met de knop *Gelezen en begrepen*.
-
-![Het Kennisplatform op het medewerkersportaal](../static/img/kennis_portaal_lijst.png)
+1. Open de app **Kennis**. Links staat de boom: *Tectora Kennisplatform*, met
+   daaronder een artikel per onderwerp (Go-live, Werkwijze, Verkoop,
+   Dakmeting en calculatie, …) en daaronder de handleidingen.
+2. **Zoeken** doe je met de zoekknop bovenaan; de zoekfunctie zoekt in titel
+   en tekst.
+3. Zet de artikels van je rol bij je **favorieten** (de ster bovenaan het
+   artikel): ze staan dan bovenaan in de boom.
+4. Bovenaan elke handleiding staat **voor wie** ze bedoeld is en, waar die
+   bestaat, de **schermopname**; onderaan het **videoscript**.
 
 ## Een artikel schrijven of aanpassen
 
-Alleen beheerders (toegang tot Instellingen) kunnen schrijven.
-
-1. **Kennisplatform › Artikels › Nieuw**, of open een bestaand artikel.
-2. Titel, **In het kort** (één zin), **Categorie** en **Voor wie**.
-3. Schrijf de tekst op het tabblad **Artikel**. Typ **/** voor koppen,
-   lijsten en tabellen; sleep of plak een **schermafbeelding** in de tekst.
-4. **Op het medewerkersportaal** aanvinken maakt het artikel leesbaar voor de
-   dakwerkers.
+1. Open het artikel en typ in de tekst. Een nieuw artikel maak je met het
+   plusteken naast het bovenliggende artikel in de boom.
+2. Typ **/** voor koppen, lijsten, tabellen en andere bouwstenen; sleep of
+   plak een **schermafbeelding** in de tekst.
+3. Vorige versies vind je terug in de **geschiedenis** van het artikel (menu
+   met de drie puntjes).
+4. De artikels *Go-live-plan* en *Operationele workflow* zijn **vergrendeld**
+   tegen ongewilde wijzigingen; een key user ontgrendelt ze via hetzelfde
+   menu.
 
 Schrijfregels: één onderwerp per artikel; genummerde stappen; de namen van
 knoppen **vet** en exact zoals op het scherm; een schermafbeelding per
 belangrijke stap; eindig met de veelgemaakte fouten.
 
-## Een video koppelen
+## Wie mag lezen en schrijven
 
-1. Plak de link in het veld **Video**: YouTube, Vimeo of een mp4-bestand.
-2. Kies de **Status video** en vul de **duur** in.
-3. Het tabblad **Videoscript** bevat het script (beeld, voice-over, tekst in
-   beeld).
+Met de knop **Delen** bovenaan een artikel stel je de rechten in. Bij de
+installatie mag elke interne gebruiker de artikels lezen en aanpassen. Wil je
+dat alleen key users schrijven, zet dan op *Tectora Kennisplatform* de
+standaardtoegang op *Kan lezen* en nodig de key users uit met *Kan
+bewerken*; de onderliggende artikels volgen.
 
-![Het videoscript bij een artikel](../static/img/kennis_videoscript.png)
+## Delen met de dakwerkers
 
-**Kennisplatform › Instructievideo's** toont alle video's per status.
+Dakwerkers werken op het medewerkersportaal en zien de app Kennis niet
+vanzelf. Open de artikels *Mijn werven: het portaal op je smartphone* en *Uren en
+uitvoeringsverslag op de werf*, klik **Delen** en nodig de dakwerkers uit met *Kan
+lezen*. Ze krijgen een link en lezen het artikel op hun smartphone.
 
-![De instructievideo's per status](../static/img/kennis_videos.png)
+## Een video insluiten
 
-## Opvolgen wie gelezen heeft
-
-* In de lijstweergave toont de kolom **Aantal lezers** het aantal per artikel.
-* Op het artikel toont het tabblad **Lezers** wie het gelezen heeft.
-* Wijzigt een artikel grondig, vraag dan in de chat om het opnieuw te lezen.
-
-## Categorieën en doelgroepen
-
-**Kennisplatform › Configuratie**: categorieën (de kolommen) en doelgroepen
-(de labels *Voor wie*).
+Plak de link van een YouTube- of Vimeo-video op een lege regel, of gebruik
+**/video**. Zie *Instructievideo's opnemen* voor de werkwijze en de
+opvolgtabel.
 
 ## Goed om te weten
 

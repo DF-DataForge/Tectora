@@ -4,6 +4,7 @@ title: Go-liveplan Tectora
 category: category_golive
 audience: audience_keyuser, audience_all
 summary: Wat er wanneer moet gebeuren, door wie, en wanneer we beslissen om live te gaan.
+locked: 1
 ---
 
 Dit plan beschrijft hoe Tectora het platform (Odoo 20 met de Tectora-modules)
@@ -79,7 +80,7 @@ zwaartepunt van fase 1 op het werk dat de key users alleen kunnen doen
 | 0.2 | Rollen uit deel 2 invullen met namen | projecteigenaar | tabel ingevuld, key users weten het |
 | 0.3 | Lijst van alle gebruikers: naam, e-mail, rol, kantoor of portaal | key user administratie | lijst bezorgd aan Data Forge |
 | 0.4 | Toegang tot staging voor alle key users | Data Forge | elke key user is één keer ingelogd |
-| 0.5 | Module Kennisplatform installeren op staging | Data Forge | app Kennisplatform zichtbaar |
+| 0.5 | Module Kennisplatform installeren op staging | Data Forge | *Tectora Kennisplatform* staat in de app Kennis |
 
 ### Fase 1 — Inrichting en stamgegevens (G − 6 tot G − 3 weken)
 
@@ -196,9 +197,9 @@ fase 2 leiden zij hun collega's op, met het Kennisplatform als leidraad.
 | S5 Administratie | administratie | 2 u | facturatie, btw, Peppol, betalingen |
 | S6 Werf | ploegbazen, dakwerkers | 1 u, op de smartphone | portaal, uren, uitvoeringsverslag |
 
-Na elke sessie lezen de deelnemers de artikels van hun rol en klikken
-**Markeer als gelezen**. De projectleider go-live ziet per artikel wie het
-gelezen heeft (tab *Lezers*).
+Na elke sessie lezen de deelnemers de artikels van hun rol. De key user
+tekent dat per deelnemer af op de opleidingslijst en bezorgt die aan de
+projectleider go-live.
 
 ### Fase 3 — Generale repetitie en cutover (G − 1 week)
 
@@ -234,16 +235,16 @@ blokkerende punten worden opgelost; wensen gaan op de lijst voor na 26 februari.
 ## 5. Kennisplatform en instructievideo's
 
 Het Kennisplatform is de plaats waar elke medewerker terugvindt hoe iets moet.
-Het staat in Odoo (app **Kennisplatform**) en, voor de dakwerkers, op het
-medewerkersportaal.
+Het staat in de standaard-app **Kennis** van Odoo, onder het artikel *Tectora
+Kennisplatform*. De artikels voor de dakwerkers worden met hen gedeeld.
 
 | # | Taak | Eigenaar | Deadline | Klaar als |
 |---|---|---|---|---|
 | K1 | Artikels nalezen en aanpassen aan de eigen afspraken van Tectora | elke key user voor zijn categorie | 8 jan | key user heeft elk artikel van zijn categorie goedgekeurd |
 | K2 | Schermafbeeldingen vervangen waar de eigen inrichting afwijkt | key users | 15 jan | geen afbeelding toont iets wat de gebruiker niet terugvindt |
-| K3 | Instructievideo's opnemen met voice-over (zie hieronder) | projectleider go-live + key users | 20 jan | video's staan op het artikel, status *Definitieve video* |
-| K4 | Artikels voor de dakwerkers op het portaal zetten | planning | 20 jan | ploegbaas vindt ze op zijn smartphone |
-| K5 | Leesopvolging: iedereen heeft de artikels van zijn rol gelezen | projectleider go-live | 28 jan | onderdeel van het go/no-go |
+| K3 | Instructievideo's opnemen met voice-over (zie hieronder) | projectleider go-live + key users | 20 jan | de definitieve video staat in elk artikel, de opvolgtabel in *Instructievideo's opnemen* is bijgewerkt |
+| K4 | Artikels voor de dakwerkers met hen delen (knop **Delen** op het artikel) | planning | 20 jan | ploegbaas opent ze op zijn smartphone |
+| K5 | Leesopvolging: iedereen heeft de artikels van zijn rol gelezen (afgetekend op de opleidingslijst) | projectleider go-live | 28 jan | onderdeel van het go/no-go |
 
 **Instructievideo's.** Bij elk artikel met een video staat het **videoscript**
 (beeld, voice-over, tekst in beeld). Er zijn twee soorten:

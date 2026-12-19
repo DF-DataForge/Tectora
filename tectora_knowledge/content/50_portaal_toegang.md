@@ -55,4 +55,5 @@ De projectleider corrigeert dan de urenlijn.
 Geef elke dakwerker de sessie *Werf* (go-liveplan, S6) **op zijn eigen
 smartphone**: inloggen, de site op het startscherm zetten, één keer start en
 stop, één verslag met foto. De artikels *Mijn werven* en *Uren en
-uitvoeringsverslag* staan ook op het portaal zelf, onder **Kennisplatform**.
+uitvoeringsverslag* staan in de app **Kennis**; deel ze met de dakwerkers via
+**Delen** op het artikel (zie *De kennisbank gebruiken en beheren*).

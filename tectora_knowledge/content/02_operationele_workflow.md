@@ -4,6 +4,7 @@ title: De operationele workflow: van aanvraag tot factuur
 category: category_workflow
 audience: audience_all
 summary: Wie doet wat, wanneer en in welk scherm, voor elke werf van eerste contact tot nazorg.
+locked: 1
 ---
 
 Elke werf doorloopt dezelfde negen stappen. Bij elke stap staat **wie** hem
