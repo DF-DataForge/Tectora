@@ -70,3 +70,12 @@ en `is_locked` van `knowledge.article`.
 ```bash
 odoo-bin -d <db> -i tectora_knowledge --test-tags /tectora_knowledge --stop-after-init
 ```
+
+## Upgrade vanaf 20.0.1.0.0
+
+De eerste versie hield de artikels in eigen modellen, met een eigen app en een
+portaalpagina. Een upgrade naar 20.0.2.0.0 installeert de app Kennis, laadt de
+artikels daar en verwijdert de eigen app, de schermen en de portaalkaart
+(`migrations/20.0.2.0.0`). Artikels die in de oude app aangepast werden en de
+leesbevestigingen gaan niet mee; hun tabellen (`tectora_knowledge_*`) blijven
+ongebruikt in de database staan.

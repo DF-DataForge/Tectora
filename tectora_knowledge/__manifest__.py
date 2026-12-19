@@ -21,7 +21,7 @@ Knowledge app (Enterprise).
 
 Adds no model, view or menu of its own. Installed by hand.
     """,
-    "version": "20.0.1.0.0",
+    "version": "20.0.2.0.0",
     "category": "Productivity",
     "license": "Other proprietary",
     "author": "Data Forge",
