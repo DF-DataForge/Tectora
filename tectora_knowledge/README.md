@@ -21,7 +21,7 @@ Tectora Kennisplatform
 └── Beheer                   instellingen, offerte-import, facturatie, kennisbank
 ```
 
-- **32 artikels**: 1 hoofdartikel, 8 onderwerpen en 23 handleidingen, waaronder
+- **33 artikels**: 1 hoofdartikel, 8 onderwerpen en 24 handleidingen, waaronder
   het **go-live-plan** ([`content/01_go_live_plan.md`](content/01_go_live_plan.md))
   en de **operationele workflow**
   ([`content/02_operationele_workflow.md`](content/02_operationele_workflow.md)).

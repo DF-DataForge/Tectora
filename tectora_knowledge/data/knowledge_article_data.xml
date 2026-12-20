@@ -98,6 +98,7 @@ elk artikel staat voor wie het bedoeld is.</p>
         <field name="body"><![CDATA[<p>Materiaallijst, bestellen en leveren.</p>
 <ul>
 <li>Materiaal: bestellen en leveren</li>
+<li>De bestellijst instellen</li>
 </ul>]]></field>
     </record>
 
@@ -3482,7 +3483,8 @@ elk project een <strong>bestellijst</strong> op het dashboard.</p>
 <li><strong>Bestellen</strong> maakt de offerteaanvraag; <strong>Producten</strong> toont wat die
   leverancier levert.</li>
 <li>De onderdelen stel je in onder <strong>Project › Configuratie ›
-  Bestellijst-onderdelen</strong>, van lange naar korte levertijd.</li>
+  Bestellijst-onderdelen</strong>, van lange naar korte levertijd.
+  Zie <em>De bestellijst instellen</em>.</li>
 </ul>
 <h2>Wekelijks</h2>
 <p>Elke dinsdag: bestelbord voor alle werven, gefilterd op de werven die binnen
@@ -3559,9 +3561,98 @@ elk project een <strong>bestellijst</strong> op het dashboard.</p>
 </table>]]></field>
     </record>
 
+    <record id="article_order_list_setup" model="knowledge.article">
+        <field name="name">De bestellijst instellen</field>
+        <field name="sequence">170</field>
+        <field name="parent_id" ref="category_material"/>
+        <field name="body"><![CDATA[<p><em>De standaardonderdelen van de bestellijst aanmaken, zodat elk nieuw project zijn bestellijst krijgt.</em></p>
+<p><strong>Voor wie:</strong> Aankoop en magazijn, Key users en beheer</p>
+<p>Staat er op het projectdashboard in het blok <strong>Bestellijst</strong> de melding <em>Nog
+geen bestellijst-onderdelen ingesteld</em>, dan bestaan er nog geen
+standaardonderdelen. Je stelt ze één keer in; daarna krijgt elk nieuw project
+automatisch een bestellijst met die onderdelen.</p>
+<p><img class="img-fluid" alt="De bestellijst van een project" src="/tectora_knowledge/static/img/project_bestellijst.png"></p>
+<h2>1. De onderdelen aanmaken</h2>
+<p>Ga naar <strong>Project › Configuratie › Bestellijst-onderdelen</strong> en maak één regel
+per groep materiaal die je per werf bestelt (bijvoorbeeld EPDM, isolatie,
+dakranden, koepels, stelling, container).</p>
+<table class="table table-sm">
+<thead>
+<tr>
+<th>Veld</th>
+<th>Wat je invult</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Volgorde</strong></td>
+<td>het onderdeel met de langste levertermijn bovenaan</td>
+</tr>
+<tr>
+<td><strong>Onderdeel</strong></td>
+<td>de naam, zoals de aankoper ze gebruikt</td>
+</tr>
+<tr>
+<td><strong>Actie</strong></td>
+<td><em>Bestellen</em>: altijd bestellen voor het project. <em>Stock eerst</em>: eerst de voorraad nakijken en alleen het tekort bestellen</td>
+</tr>
+<tr>
+<td><strong>Leveranciers</strong></td>
+<td>de mogelijke leveranciers; de eerste wordt standaard voorgesteld</td>
+</tr>
+<tr>
+<td><strong>Toelichting leveranciers</strong></td>
+<td>vrije nota (optioneel)</td>
+</tr>
+</tbody>
+</table>
+<h2>2. Of importeren uit Excel</h2>
+<p>Bij veel onderdelen gaat het sneller via <strong>Project › Configuratie ›
+Bestellijst importeren</strong>.</p>
+<ol>
+<li>Download de <strong>standaardlijst</strong> (<code>Bestellijst.xlsx</code>).</li>
+<li>Vul het tabblad <strong>Bestellijst</strong> aan, één regel per onderdeel: <em>Volgorde</em>
+   (leeg = de volgorde van de regels), <em>Onderdeel</em> (verplicht), <em>Actie</em>
+   (Bestellen of Stock eerst; leeg = Bestellen), <em>Leveranciers</em> (namen van
+   contacten, gescheiden door <code>;</code>; de eerste is de standaardleverancier) en
+   <em>Toelichting leveranciers</em>.</li>
+<li>Laad het bestand terug op. Kies <strong>Toevoegen en bijwerken</strong> of
+   <strong>Vervangen</strong>.</li>
+<li>Een leverancier die niet als contact bestaat, wordt overgeslagen en in het
+   verslag vermeld, tenzij je <strong>Ontbrekende leveranciers aanmaken</strong> aanvinkt.</li>
+</ol>
+<h2>3. De lijst op een bestaand project zetten</h2>
+<p>Alleen <strong>nieuwe</strong> projecten krijgen de bestellijst vanzelf. Op een project
+dat al bestond, klik je op het dashboard in het blok Bestellijst op
+<strong>Bestellijst aanmaken</strong>.</p>
+<p>Wijzig je later de onderdelen, dan veranderen de bestellijsten van bestaande
+projecten niet.</p>
+<h2>4. Leveranciers op de producten</h2>
+<p>Bij een lijn van de bestellijst toont <strong>Producten</strong> wat de gekozen
+leverancier levert én op de materiaallijst van het project staat. Dat werkt
+alleen als de leverancier op het tabblad <strong>Inkoop</strong> van het product staat.
+Ontbreekt die, dan blijft de lijst leeg en kies je de producten met <strong>Ander
+product toevoegen</strong>.</p>
+<h2>5. Optioneel: de taak automatisch afvinken</h2>
+<p>Op een taaksjabloon kan je <strong>Bestellijst afgevinkt (automatisch)</strong> aanzetten.
+Die taak wordt afgevinkt zodra de hele bestellijst af is, gaat weer open als
+je een lijn heropent en verwijst op de taakpagina naar de bestellijst.</p>
+<h2>Veelgemaakte fouten</h2>
+<ul>
+<li><strong>Te veel onderdelen.</strong> Eén regel per groep die je samen bij één
+  leverancier bestelt, niet één per product.</li>
+<li><strong>Verkeerde volgorde.</strong> De lijst dient om op tijd te bestellen: lange
+  levertermijnen bovenaan.</li>
+<li><strong>Bestaande projecten vergeten.</strong> Na het instellen heeft een lopend project
+  nog geen lijst tot je <strong>Bestellijst aanmaken</strong> klikt.</li>
+</ul>
+<p>Het dagelijkse gebruik van de bestellijst staat in <em>Materiaal: bestellen en
+leveren</em>.</p>]]></field>
+    </record>
+
     <record id="article_portal_access" model="knowledge.article">
         <field name="name">Het medewerkersportaal: toegang geven en opvolgen</field>
-        <field name="sequence">170</field>
+        <field name="sequence">180</field>
         <field name="parent_id" ref="category_site"/>
         <field name="body"><![CDATA[<p><em>Voor kantoor: dakwerkers toegang geven, instellen wat ze zien en hun uren en verslagen opvolgen.</em></p>
 <p><strong>Voor wie:</strong> Planning, Projectleiding, Administratie</p>
@@ -3712,7 +3803,7 @@ uitvoeringsverslag</em> staan in de app <strong>Kennis</strong>; deel ze met de 
 
     <record id="article_portal_sites" model="knowledge.article">
         <field name="name">Mijn werven: het portaal op je smartphone</field>
-        <field name="sequence">180</field>
+        <field name="sequence">190</field>
         <field name="parent_id" ref="category_site"/>
         <field name="body"><![CDATA[<p><em>Inloggen, je werven vinden en alles lezen wat je voor de werf nodig hebt.</em></p>
 <p><strong>Voor wie:</strong> Dakwerkers</p>
@@ -3853,7 +3944,7 @@ nummer staat op het overzicht.</p>
 
     <record id="article_portal_hours" model="knowledge.article">
         <field name="name">Uren en uitvoeringsverslag op de werf</field>
-        <field name="sequence">190</field>
+        <field name="sequence">200</field>
         <field name="parent_id" ref="category_site"/>
         <field name="body"><![CDATA[<p><em>Start en stop bij aankomst en vertrek, en elke dag een kort verslag met foto's.</em></p>
 <p><strong>Voor wie:</strong> Dakwerkers</p>
@@ -4013,7 +4104,7 @@ de projectleider, die de uren verbetert.</p>
 
     <record id="article_settings" model="knowledge.article">
         <field name="name">Instellingen en stamgegevens: wat staat waar</field>
-        <field name="sequence">200</field>
+        <field name="sequence">210</field>
         <field name="parent_id" ref="category_admin"/>
         <field name="body"><![CDATA[<p><em>Het overzicht voor key users: waar je elk onderdeel van het platform instelt.</em></p>
 <p><strong>Voor wie:</strong> Key users en beheer</p>
@@ -4153,7 +4244,7 @@ veranderen niet. Importeren uit Excel kan via <em>Taaksjablonen importeren</em>.
 
     <record id="article_quotation_import" model="knowledge.article">
         <field name="name">Offertes uit het oude systeem</field>
-        <field name="sequence">210</field>
+        <field name="sequence">220</field>
         <field name="parent_id" ref="category_admin"/>
         <field name="body"><![CDATA[<p><em>Hoe de offertes uit Simpla in Odoo komen, en wat je nakijkt vóór je er een opnieuw verstuurt.</em></p>
 <p><strong>Voor wie:</strong> Key users en beheer, Verkoop</p>
@@ -4227,7 +4318,7 @@ het oude systeem (zie het go-liveplan, fase 3).</p>]]></field>
 
     <record id="article_invoicing" model="knowledge.article">
         <field name="name">Facturatie: voorschot, eindfactuur en creditnota</field>
-        <field name="sequence">220</field>
+        <field name="sequence">230</field>
         <field name="parent_id" ref="category_admin"/>
         <field name="body"><![CDATA[<p><em>Factureren vanuit de order, met de juiste btw, en de betaling opvolgen.</em></p>
 <p><strong>Voor wie:</strong> Administratie</p>
@@ -4323,7 +4414,7 @@ nacalculatie.</p>
 
     <record id="article_knowledge_admin" model="knowledge.article">
         <field name="name">De kennisbank gebruiken en beheren</field>
-        <field name="sequence">230</field>
+        <field name="sequence">240</field>
         <field name="parent_id" ref="category_admin"/>
         <field name="body"><![CDATA[<p><em>Artikels vinden in de app Kennis; voor key users: schrijven, video's insluiten en delen met de dakwerkers.</em></p>
 <p><strong>Voor wie:</strong> Iedereen, Key users en beheer</p>
