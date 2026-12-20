@@ -151,6 +151,7 @@ class ProjectProject(models.Model):
                 "shortage": any(line.product_line_ids.mapped("shortage_qty")),
             })
         return {
+            "materials": self._tectora_material_list_data(),
             "project": {
                 "id": self.id,
                 "name": self.name,
@@ -163,6 +164,47 @@ class ProjectProject(models.Model):
             "total": self.tectora_order_total_count,
             "progress": self.tectora_order_progress,
             "late": len([line for line in lines if line["late"]]),
+        }
+
+    def _tectora_material_list_data(self):
+        """The order list nobody has to set up: the material list built
+        from the bills of materials of what was sold, per vendor (the one on
+        the product's purchase tab), with where its lines stand."""
+        Material = self.env["tectora.roof.material"]
+        materials = self.roof_project_id.material_line_ids.filtered(
+            lambda m: m.product_id.type == "consu" and m.quantity > 0
+        )
+        labels = dict(Material._fields["purchase_state"]._description_selection(self.env))
+        arranged = ("stock", "ordered", "received")
+        vendors = []
+        for vendor, lines in materials.grouped("vendor_id").items():
+            states = []
+            for state, tone in (
+                ("to_order", "danger"), ("rfq", "info"), ("ordered", "warning"),
+                ("received", "success"), ("stock", "secondary"),
+            ):
+                count = len(lines.filtered(lambda m: m.purchase_state == state))
+                if count:
+                    states.append({
+                        "key": state, "label": labels.get(state, state),
+                        "count": count, "tone": tone,
+                    })
+            vendors.append({
+                "id": vendor.id or 0,
+                "name": vendor.display_name or self.env._("Geen leverancier"),
+                "missing": not vendor,
+                "count": len(lines),
+                "in_stock": len(lines.filtered(lambda m: m.stock_state == "enough")),
+                "states": states,
+            })
+        # Without a vendor first: those cannot be ordered yet.
+        vendors.sort(key=lambda v: (not v["missing"], v["name"].lower()))
+        done = len(materials.filtered(lambda m: m.purchase_state in arranged))
+        return {
+            "total": len(materials),
+            "done": done,
+            "progress": round(100 * done / len(materials)) if materials else 0,
+            "vendors": vendors,
         }
 
     # ---------------------------------------------------------------- overview

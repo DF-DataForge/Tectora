@@ -2,19 +2,20 @@
 <odoo>
 
     <!-- The material list follows the order list: per product where its
-         order or its delivery from the warehouse stands (roof_material.py). -->
+         order or its delivery from the warehouse stands (roof_material.py).
+         Hidden by default: the column "Status" already follows it. -->
     <record id="view_tectora_roof_material_list_order_list" model="ir.ui.view">
         <field name="name">tectora.roof.material.list.order.list</field>
         <field name="model">tectora.roof.material</field>
         <field name="inherit_id" ref="tectora_roof.view_tectora_roof_material_list"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='product_uom_id']" position="after">
-                <field name="order_list_state" widget="badge" optional="show"
+                <field name="order_list_state" widget="badge" optional="hide"
                        decoration-muted="order_list_state in ('none', 'to_order')"
                        decoration-warning="order_list_state in ('rfq', 'stock_waiting')"
                        decoration-info="order_list_state in ('ordered', 'stock_reserved')"
                        decoration-success="order_list_state in ('received', 'stock_done')"/>
-                <field name="order_list_info" optional="show"/>
+                <field name="order_list_info" optional="hide"/>
             </xpath>
         </field>
     </record>

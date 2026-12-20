@@ -716,7 +716,8 @@ class TectoraRoofProject(models.Model):
             "res_model": "tectora.roof.material",
             "view_mode": "list,form",
             "domain": [("project_id", "=", self.id)],
-            "context": {"default_project_id": self.id},
+            # Per vendor where tectora_purchase is installed (its filter).
+            "context": {"default_project_id": self.id, "search_default_group_vendor": 1},
         }
 
     def action_view_pickings(self):

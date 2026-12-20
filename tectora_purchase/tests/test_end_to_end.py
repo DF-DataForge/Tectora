@@ -127,6 +127,44 @@ class TestEndToEnd(TransactionCase):
             project.tectora_margin, self.order.amount_untaxed - project.tectora_costs, places=2
         )
 
+    def test_dropship_pickup_lists_only_the_rest(self):
+        """A dropship order names what the crew still fetches at the
+        warehouse: never the products on that order itself, also when the
+        wizard sent warehouse lines along as a dropship."""
+        self.order.action_confirm()
+        materials = self.roof.material_line_ids
+        Route = self.env["tectora.logistics.route"]
+        dropship = Route.search([("delivery_type", "=", "dropship")], limit=1)
+        warehouse = Route.search([("delivery_type", "=", "warehouse")], limit=1)
+        self.assertTrue(dropship and warehouse)
+        materials.logistics_route_id = warehouse
+        epdm = materials.filtered(lambda m: m.product_id == self.epdm)
+        glue = materials - epdm
+
+        # Everything as a dropship: nothing is left for the warehouse.
+        wizard = self.env["tectora.purchase.from.material"].create({
+            "material_line_ids": [Command.set(epdm.ids)],
+            "logistics_route_id": dropship.id,
+        })
+        glue.logistics_route_id = dropship
+        self.assertFalse(wizard.warehouse_pickup)
+        glue.logistics_route_id = warehouse
+
+        # The EPDM as a dropship, the glue stays for the warehouse.
+        wizard = self.env["tectora.purchase.from.material"].create({
+            "material_line_ids": [Command.set(epdm.ids)],
+            "logistics_route_id": dropship.id,
+        })
+        self.assertTrue(wizard.warehouse_pickup)
+        wizard.action_create_purchase_orders()
+        purchase = epdm.purchase_order_id
+        self.assertEqual(purchase.tectora_delivery_type, "dropship")
+        self.assertEqual(epdm.logistics_route_id, dropship, "the line follows its order")
+        self.assertTrue(purchase.tectora_warehouse_pickup)
+        note = purchase.tectora_warehouse_pickup_note
+        self.assertIn("Contactlijm", note)
+        self.assertNotIn("EPDM", note)
+
     def test_drawing_reaches_the_documents(self):
         """The drawing is a PNG in the measurement sheet and the quotation,
         whether it is the canvas snapshot or the server-side fallback render

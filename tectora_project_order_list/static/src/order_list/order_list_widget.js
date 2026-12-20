@@ -35,6 +35,11 @@ export class OrderListWidget extends Component {
         return this.board.callProject(this.state, "action_tectora_open_order_board");
     }
 
+    /** The material list of the project, per vendor. */
+    openMaterials() {
+        return this.board.callProject(this.state, "action_view_tectora_materials");
+    }
+
     createOrderList() {
         return this.board.callProject(this.state, "action_tectora_create_order_list");
     }

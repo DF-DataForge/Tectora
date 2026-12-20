@@ -3642,6 +3642,12 @@ de eigen omgeving (go-liveplan, taak K2).</p>
 <p>Na de bevestiging van de order staat op het dakproject (tab
 <strong>Materiaallijst</strong>) wat de werf nodig heeft, berekend uit de stuklijsten.</p>
 <p><img class="img-fluid" alt="De materiaallijst van een dakproject" src="/tectora_knowledge/static/img/materiaal_lijst.png"></p>
+<p><strong>Extra materiaal toevoegen.</strong> Heeft de werf iets nodig dat niet uit de
+stuklijsten komt? Klik in de lijst op <strong>Nieuw</strong> (of op <strong>Regel toevoegen</strong>
+onder een groep), kies het product en vul het aantal in. Eenheid, kostprijs,
+leverancier en route volgen het product. Zo'n lijn krijgt het vinkje
+<strong>Extra</strong> en blijft staan wanneer de lijst opnieuw uit de order wordt
+opgebouwd; je bestelt ze samen met de rest.</p>
 <p>Per lijn: het materiaal, de benodigde hoeveelheid, de <strong>leverancier</strong> (de
 goedkoopste uit de inkoopprijslijst), de <strong>logistieke route</strong>, de vrije
 voorraad en de inkoopstatus. Leverancier en route zijn per lijn te wijzigen.</p>
@@ -3805,6 +3811,16 @@ elk project een <strong>bestellijst</strong> op het dashboard.</p>
         <field name="parent_id" ref="category_material"/>
         <field name="body"><![CDATA[<p><em>De standaardonderdelen van de bestellijst aanmaken, zodat elk nieuw project zijn bestellijst krijgt.</em></p>
 <p><strong>Voor wie:</strong> Aankoop en magazijn, Key users en beheer</p>
+<blockquote>
+<p><strong>Niets instellen is ook goed.</strong> Zonder vaste onderdelen toont het blok
+<strong>Bestellijst</strong> op het projectdashboard automatisch de materiaallijst uit
+de stuklijsten van de order, per leverancier (de leverancier op het
+tabblad <em>Inkoop</em> van het product), met de status van de lijnen. <strong>Openen</strong>
+toont de lijst per leverancier, met de interne voorraad en de status per
+lijn; je groepeert ze ook per productcategorie, route of status en voegt
+er extra materiaal aan toe. De vaste onderdelen hieronder zijn een optie
+voor wie met een afvinklijst wil werken.</p>
+</blockquote>
 <p>Staat er op het projectdashboard in het blok <strong>Bestellijst</strong> de melding <em>Nog
 geen bestellijst-onderdelen ingesteld</em>, dan bestaan er nog geen
 standaardonderdelen. Je stelt ze één keer in; daarna krijgt elk nieuw project

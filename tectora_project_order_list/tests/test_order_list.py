@@ -351,6 +351,33 @@ class TestOrderList(TransactionCase):
         self.assertEqual(data["total"], 0)
         self.assertFalse(data["project"]["can_create"])
 
+    def test_material_list_is_the_order_list(self):
+        """Without parts set up, the block shows the material list per
+        vendor of the product, with where its lines stand."""
+        self.env["tectora.order.list.template"].search([]).action_archive()
+        project = self._project()
+        roof = self.env["tectora.roof.project"].create({"name": "Werf", "project_id": project.id})
+        Product = self.env["product.product"]
+        membrane = Product.create({
+            "name": "Membraan", "type": "consu",
+            "seller_ids": [(0, 0, {"partner_id": self.supplier.id, "price": 5})],
+        })
+        loose = Product.create({"name": "Los", "type": "consu"})
+        self.env["tectora.roof.material"].create([
+            {"project_id": roof.id, "product_id": membrane.id, "quantity": 3},
+            {"project_id": roof.id, "product_id": loose.id, "quantity": 1},
+        ])
+        data = project.tectora_get_order_list_data()
+        self.assertEqual(data["total"], 0)
+        materials = data["materials"]
+        self.assertEqual(materials["total"], 2)
+        self.assertEqual(materials["done"], 0)
+        self.assertEqual(
+            [(v["name"], v["count"]) for v in materials["vendors"]],
+            [("Geen leverancier", 1), ("Dakmaterialen NV", 1)],
+        )
+        self.assertEqual(materials["vendors"][1]["states"][0]["key"], "to_order")
+
     def test_copy_does_not_build_a_second_list(self):
         project = self._project()
         copy = project.copy()
