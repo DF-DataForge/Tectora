@@ -689,8 +689,11 @@ class ProjectProject(models.Model):
             "name": _("Materiaallijst"),
             "res_model": "tectora.roof.material",
             "view_mode": "list,form",
+            # Also opened from the order list block, straight from the client.
+            "views": [(False, "list"), (False, "form")],
             "domain": [("project_id", "=", roof.id)],
-            "context": {"default_project_id": roof.id},
+            # Per vendor where tectora_purchase is installed (its filter).
+            "context": {"default_project_id": roof.id, "search_default_group_vendor": 1},
         }
 
     def action_view_tectora_planning(self):

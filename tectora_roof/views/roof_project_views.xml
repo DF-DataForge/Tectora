@@ -423,6 +423,7 @@
                                     <field name="source_product_id" optional="show"/>
                                     <field name="bom_name" optional="hide"/>
                                     <field name="sale_order_id" optional="show"/>
+                                    <field name="is_extra" optional="show" readonly="1"/>
                                     <field name="notes" optional="hide"/>
                                     <field name="currency_id" column_invisible="1"/>
                                 </list>

@@ -5,16 +5,26 @@
         <field name="name">tectora.roof.material.list</field>
         <field name="model">tectora.roof.material</field>
         <field name="arch" type="xml">
-            <list string="Materiaalbehoefte">
-                <field name="project_id"/>
-                <field name="product_id"/>
+            <!-- Editable in place, so an extra item is added from the list
+                 itself (Nieuw, or "Regel toevoegen" under a group); the
+                 arrow on a line still opens its form. -->
+            <list string="Materiaalbehoefte" editable="bottom" open_form_view="True"
+                  decoration-info="is_extra">
+                <field name="project_id" readonly="id"
+                       options="{'no_create': True}"/>
+                <field name="product_id" readonly="id and not is_extra"
+                       options="{'no_create': True}"/>
+                <field name="product_categ_id" optional="hide"/>
                 <field name="quantity"/>
-                <field name="product_uom_id"/>
+                <field name="product_uom_id" readonly="not is_extra"
+                       options="{'no_create': True, 'no_open': True}"/>
                 <field name="unit_cost" optional="hide"/>
                 <field name="cost_subtotal" sum="Totaal"/>
-                <field name="source_product_id" optional="hide"/>
-                <field name="bom_name" optional="hide"/>
-                <field name="sale_order_id" optional="show"/>
+                <field name="source_product_id" optional="hide" readonly="1"/>
+                <field name="bom_name" optional="hide" readonly="1"/>
+                <field name="sale_order_id" optional="show" readonly="1"/>
+                <field name="is_extra" optional="show" readonly="1"/>
+                <field name="notes" optional="show"/>
                 <field name="currency_id" column_invisible="1"/>
             </list>
         </field>
@@ -40,6 +50,7 @@
                             <field name="source_product_id"/>
                             <field name="bom_name"/>
                             <field name="sale_order_id"/>
+                            <field name="is_extra"/>
                         </group>
                     </group>
                     <field name="notes" placeholder="Notities…"/>
@@ -56,11 +67,15 @@
                 <field name="product_id"/>
                 <field name="project_id"/>
                 <field name="sale_order_id"/>
+                <filter string="Extra (met de hand toegevoegd)" name="extra"
+                        domain="[('is_extra', '=', True)]"/>
                 <group>
                     <filter string="Dakproject" name="group_project"
                             context="{'group_by': 'project_id'}"/>
                     <filter string="Materiaal" name="group_product"
                             context="{'group_by': 'product_id'}"/>
+                    <filter string="Productcategorie" name="group_category"
+                            context="{'group_by': 'product_categ_id'}"/>
                 </group>
             </search>
         </field>
@@ -74,7 +89,8 @@
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Nog geen materiaalbehoefte</p>
             <p>De lijst wordt automatisch aangevuld uit de stuklijsten van de
-               verkochte producten wanneer een verkooporder bevestigd wordt.</p>
+               verkochte producten wanneer een verkooporder bevestigd wordt.
+               Met <b>Nieuw</b> voeg je zelf extra materiaal toe.</p>
         </field>
     </record>
 

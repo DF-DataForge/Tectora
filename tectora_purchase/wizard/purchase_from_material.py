@@ -130,8 +130,13 @@ class TectoraPurchaseFromMaterial(models.TransientModel):
     def _pickup_lines(self, project):
         """What the crew picks up at the warehouse for ``project`` on top of
         a dropship: every line of the project that comes through the
-        warehouse or from stock (not only the selected ones)."""
-        return project.material_line_ids._lines_via_warehouse()
+        warehouse or from stock (not only the selected ones). What this
+        wizard orders as a dropship is on its way to the site, whatever
+        route the line had on the board."""
+        dropshipped = self.material_line_ids._lines_to_order().filtered(
+            lambda l: self._resolve(l)[1].delivery_type == "dropship"
+        )
+        return (project.material_line_ids - dropshipped)._lines_via_warehouse()
 
     @api.depends("material_line_ids", "vendor_id")
     def _compute_summary(self):
@@ -460,7 +465,21 @@ class TectoraPurchaseFromMaterial(models.TransientModel):
                 order_line = PurchaseLine.create(values)
                 # The link is technical bookkeeping: a purchase user without
                 # write access on the material list may still order it.
-                members.sudo().write({"purchase_line_id": order_line.id})
+                # The line follows its order, also where the wizard overrode
+                # the route of the board: ordered as a dropship, it is no
+                # longer material to fetch at the warehouse.
+                values = {"purchase_line_id": order_line.id}
+                if members.logistics_route_id != route:
+                    values["logistics_route_id"] = route.id
+                members.sudo().write(values)
+
+        if route.delivery_type == "dropship" and self.warehouse_pickup:
+            # Also on an open order taken up again: its lines changed.
+            note = self._pickup_note(order.tectora_roof_project_id or projects[:1])
+            order.write({
+                "tectora_warehouse_pickup": bool(note),
+                "tectora_warehouse_pickup_note": note,
+            })
 
         self._log_creation(order, vendor, route, lines)
         return order
