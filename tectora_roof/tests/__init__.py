@@ -13,3 +13,4 @@ from . import test_buildup
 from . import test_edges
 from . import test_objects
 from . import test_line_quantities
+from . import test_material_extra

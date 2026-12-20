@@ -8,6 +8,12 @@
             <div class="card-header d-flex align-items-center">
                 <i class="oi me-2" data-icon="list_alt"/>
                 <h4 class="mb-0">Bestellijst</h4>
+                <t t-if="!data.total">
+                    <span t-if="data.materials.total" class="badge text-bg-light border ms-2"><t t-out="data.materials.done"/> / <t t-out="data.materials.total"/></span>
+                    <button class="btn btn-sm btn-primary ms-auto" t-on-click="() => this.openMaterials()">
+                        Openen <i class="oi ms-1" data-icon="arrow_forward"/>
+                    </button>
+                </t>
                 <t t-if="data.total">
                     <span class="badge text-bg-light border ms-2"><t t-out="data.done"/> / <t t-out="data.total"/></span>
                     <span t-if="data.late" class="badge text-bg-danger ms-1"><t t-out="data.late"/> te laat</span>
@@ -17,17 +23,39 @@
                 </t>
             </div>
             <div class="card-body">
-                <t t-if="!data.total">
-                    <div t-if="data.project.can_create" class="d-flex align-items-center justify-content-between gap-3">
-                        <span class="text-muted">Dit project heeft nog geen bestellijst.</span>
-                        <button class="btn btn-primary text-nowrap" t-on-click="() => this.createOrderList()">
-                            Bestellijst aanmaken
-                        </button>
+                <!-- No parts set up: the order list is the material list,
+                     built from the bills of materials, per vendor. -->
+                <t t-if="!data.total and data.materials.total">
+                    <div class="progress mb-3" style="height: 6px;"
+                         title="Besteld, ontvangen of uit voorraad">
+                        <div class="progress-bar bg-success" t-att-style="'width: ' + data.materials.progress + '%'"/>
                     </div>
-                    <div t-else="" class="text-muted">
-                        Nog geen bestellijst-onderdelen ingesteld. Maak ze aan in
-                        <b>Project › Configuratie › Bestellijst-onderdelen</b>; elk
-                        nieuw project krijgt dan een bestellijst met die onderdelen.
+                    <div class="small text-muted mb-1">Per leverancier, uit de stuklijsten van de order</div>
+                    <ul class="list-unstyled o_tectora_order_summary mb-0">
+                        <li t-foreach="data.materials.vendors" t-as="vendor" t-key="vendor.id">
+                            <a href="#" t-att-class="'flex-grow-1 o_tectora_order_name ' + (vendor.missing ? 'text-danger' : '')"
+                               t-on-click.prevent="() => this.openMaterials()">
+                                <t t-out="vendor.name"/>
+                                <span class="small text-muted"> · <t t-out="vendor.count"/> lijn(en)<t t-if="vendor.in_stock">, <t t-out="vendor.in_stock"/> op voorraad</t></span>
+                            </a>
+                            <span t-foreach="vendor.states" t-as="status" t-key="status.key"
+                                  t-att-class="'badge text-bg-' + status.tone">
+                                <t t-out="status.count"/> <t t-out="status.label"/>
+                            </span>
+                        </li>
+                    </ul>
+                </t>
+                <t t-elif="!data.total">
+                    <div class="text-muted">
+                        Nog geen materiaal: de bestellijst wordt opgebouwd uit de
+                        stuklijsten zodra de verkooporder bevestigd is, per
+                        leverancier van het product (tabblad Inkoop).
+                        <a href="#" t-on-click.prevent="() => this.openMaterials()">Materiaal toevoegen</a>
+                    </div>
+                    <div t-if="data.project.can_create" class="mt-2">
+                        <button class="btn btn-sm btn-secondary" t-on-click="() => this.createOrderList()">
+                            Bestellijst met vaste onderdelen aanmaken
+                        </button>
                     </div>
                 </t>
                 <t t-else="">

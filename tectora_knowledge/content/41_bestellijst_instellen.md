@@ -6,6 +6,15 @@ audience: audience_purchase, audience_keyuser
 summary: De standaardonderdelen van de bestellijst aanmaken, zodat elk nieuw project zijn bestellijst krijgt.
 ---
 
+> **Niets instellen is ook goed.** Zonder vaste onderdelen toont het blok
+> **Bestellijst** op het projectdashboard automatisch de materiaallijst uit
+> de stuklijsten van de order, per leverancier (de leverancier op het
+> tabblad *Inkoop* van het product), met de status van de lijnen. **Openen**
+> toont de lijst per leverancier, met de interne voorraad en de status per
+> lijn; je groepeert ze ook per productcategorie, route of status en voegt
+> er extra materiaal aan toe. De vaste onderdelen hieronder zijn een optie
+> voor wie met een afvinklijst wil werken.
+
 Staat er op het projectdashboard in het blok **Bestellijst** de melding *Nog
 geen bestellijst-onderdelen ingesteld*, dan bestaan er nog geen
 standaardonderdelen. Je stelt ze één keer in; daarna krijgt elk nieuw project

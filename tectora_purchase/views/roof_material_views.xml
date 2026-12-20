@@ -131,6 +131,13 @@
                 </header>
             </xpath>
             <xpath expr="//list/field[@name='product_uom_id']" position="after">
+                <!-- Where the line stands, right next to what is needed. -->
+                <field name="purchase_state" string="Status" optional="show" widget="badge"
+                       decoration-danger="purchase_state == 'to_order'"
+                       decoration-muted="purchase_state == 'stock'"
+                       decoration-info="purchase_state == 'rfq'"
+                       decoration-warning="purchase_state == 'ordered'"
+                       decoration-success="purchase_state == 'received'"/>
                 <field name="vendor_id" optional="show"/>
                 <field name="vendor_price" optional="hide"/>
                 <field name="logistics_route_id" optional="show"/>
@@ -140,7 +147,9 @@
                        decoration-warning="stock_state == 'partial'"
                        decoration-danger="stock_state == 'none'"
                        decoration-muted="not is_storable"/>
-                <field name="stock_state" optional="show" widget="badge"
+                <field name="qty_available" optional="show" string="Voorraad"
+                       decoration-muted="not is_storable"/>
+                <field name="stock_state" optional="hide" widget="badge"
                        decoration-success="stock_state == 'enough'"
                        decoration-warning="stock_state == 'partial'"
                        decoration-danger="stock_state == 'none'"/>
@@ -149,11 +158,6 @@
             </xpath>
             <xpath expr="//list/field[@name='sale_order_id']" position="after">
                 <field name="purchase_order_id" optional="show"/>
-                <field name="purchase_state" optional="show" widget="badge"
-                       decoration-danger="purchase_state == 'to_order'"
-                       decoration-info="purchase_state == 'rfq'"
-                       decoration-warning="purchase_state == 'ordered'"
-                       decoration-success="purchase_state == 'received'"/>
                 <field name="qty_received" optional="hide"/>
             </xpath>
         </field>

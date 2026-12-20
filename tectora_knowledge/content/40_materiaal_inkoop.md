@@ -17,6 +17,13 @@ Na de bevestiging van de order staat op het dakproject (tab
 
 ![De materiaallijst van een dakproject](../static/img/materiaal_lijst.png)
 
+**Extra materiaal toevoegen.** Heeft de werf iets nodig dat niet uit de
+stuklijsten komt? Klik in de lijst op **Nieuw** (of op **Regel toevoegen**
+onder een groep), kies het product en vul het aantal in. Eenheid, kostprijs,
+leverancier en route volgen het product. Zo'n lijn krijgt het vinkje
+**Extra** en blijft staan wanneer de lijst opnieuw uit de order wordt
+opgebouwd; je bestelt ze samen met de rest.
+
 Per lijn: het materiaal, de benodigde hoeveelheid, de **leverancier** (de
 goedkoopste uit de inkoopprijslijst), de **logistieke route**, de vrije
 voorraad en de inkoopstatus. Leverancier en route zijn per lijn te wijzigen.
