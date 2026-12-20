@@ -361,6 +361,27 @@ class TestSaleBom(TransactionCase):
         # 6 m sold: two pieces; with 5 % safety margin 6,3 m = 2,1 pieces.
         lines = Report._get_report_data(bom.id, searchQty=6)["lines"]
         self.assertAlmostEqual(lines["components"][0]["bom_cost"], 92.26, places=2)
+        # "Prijs berekenen uit stuklijst" on the product: the same cost.
+        edge.button_bom_cost()
+        self.assertAlmostEqual(edge.standard_price, 15.46, places=2)
+        # A bill of materials for 10 m: still per metre sold.
+        bom.product_qty = 10.0
+        bom.bom_line_ids[0].product_qty = 10.0
+        bom.bom_line_ids[1].product_qty = 40.0
+        edge.button_bom_cost()
+        self.assertAlmostEqual(edge.standard_price, 15.46, places=2)
+        bom.product_qty = 1.0
+        bom.bom_line_ids[0].product_qty = 1.0
+        bom.bom_line_ids[1].product_qty = 4.0
+
         profile.tectora_recalc_margin = 5.0
         lines = Report._get_report_data(bom.id, searchQty=6)["lines"]
         self.assertAlmostEqual(lines["components"][0]["bom_cost"], 96.87, places=2)
+        edge.button_bom_cost()
+        self.assertAlmostEqual(edge.standard_price, 16.23, places=2)
+        # A stocked product with the same bill of materials: the standard
+        # lookup, the same cost.
+        goods = Product.create({"name": "Kraal als goed", "type": "consu", "uom_id": metre.id})
+        bom.copy({"product_tmpl_id": goods.product_tmpl_id.id})
+        goods.button_bom_cost()
+        self.assertAlmostEqual(goods.standard_price, 16.23, places=2)

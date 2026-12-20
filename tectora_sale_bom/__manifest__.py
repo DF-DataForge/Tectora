@@ -39,7 +39,7 @@ list instead of rewriting stock moves.
     "license": "Other proprietary",
     "author": "Data Forge",
     "website": "https://www.data-forge.be",
-    "depends": ["tectora_roof", "tectora_boms"],
+    "depends": ["tectora_roof", "tectora_boms", "mrp_account"],
     "assets": {
         "web.assets_backend": [
             "tectora_sale_bom/static/src/sale_bom_button/sale_bom_button_field.xml",
