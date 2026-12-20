@@ -75,6 +75,7 @@ elk artikel staat voor wie het bedoeld is.</p>
 <li>Producten toewijzen op de tekening</li>
 <li>Van meting naar offerte</li>
 <li>Stuklijst op maat op een offertelijn</li>
+<li>Hercalculatie: van meter en m² naar stuks, stap voor stap</li>
 </ul>]]></field>
     </record>
 
@@ -3062,9 +3063,246 @@ ene lijn aan.</p>
 </table>]]></field>
     </record>
 
+    <record id="article_recalculation" model="knowledge.article">
+        <field name="name">Hercalculatie: van meter en m² naar stuks, stap voor stap</field>
+        <field name="sequence">140</field>
+        <field name="parent_id" ref="category_roof"/>
+        <field name="body"><![CDATA[<p><em>Hoe een product dat je per stuk koopt maar per m of m² verwerkt wordt ingesteld, en hoe stuklijst, kostprijs en materiaallijst ermee rekenen, aan de hand van de Iconik-kralen.</em></p>
+<p><strong>Voor wie:</strong> Calculatie, Aankoop en magazijn, Key users en beheer</p>
+<p>Een profiel koop je per stuk van 3 m, een isolatieplaat per plaat van
+1,2 × 0,6 m. Op het dak reken je in lopende meter en vierkante meter. De
+<strong>hercalculatie</strong> legt die twee aan elkaar: de stuklijst telt in m, m² of m³,
+en het platform rekent dat om naar stuks, voor de kostprijs en voor de
+bestelling.</p>
+<p>Dit artikel volgt één voorbeeld van begin tot eind: de werkpost <strong>[S00091]
+Leveren en plaatsen van de 2-delige aluminium kralen Iconik in RAL naar
+keuze</strong>, verkocht per meter.</p>
+<h2>De stuklijst van het voorbeeld</h2>
+<p>Per verkochte meter kraal is nodig:</p>
+<table class="table table-sm">
+<thead>
+<tr>
+<th>Component</th>
+<th>Hoeveelheid</th>
+<th>Gekocht als</th>
+<th>Kostprijs per stuk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>[P01207] Iconik basisprofiel 3m</td>
+<td>1 m</td>
+<td>stuk van 3 m</td>
+<td>46,13 €</td>
+</tr>
+<tr>
+<td>[P00479] Iconik sierlijst 3m</td>
+<td>1 m</td>
+<td>stuk van 3 m</td>
+<td>138,39 €</td>
+</tr>
+<tr>
+<td>[P00534] Iconik sierlijst voegclips</td>
+<td>0,34 stuk</td>
+<td>stuk</td>
+<td>8,26 €</td>
+</tr>
+<tr>
+<td>[P00988] Parco schroef 4,5x45</td>
+<td>4 stuks</td>
+<td>stuk</td>
+<td>0,02 €</td>
+</tr>
+<tr>
+<td>[P01077] Soudal Silirub EPDM 310 ml</td>
+<td>0,05 stuk</td>
+<td>stuk</td>
+<td>8,40 €</td>
+</tr>
+</tbody>
+</table>
+<p>De eerste twee hebben een hercalculatie: de stuklijst vraagt meters, de
+leverancier levert stukken van 3 m.</p>
+<h2>Stap 1 — Het product instellen</h2>
+<p>Open het component (<strong>Producten</strong>, zoek op de code) en vul op het tabblad
+<strong>Algemene informatie</strong> in:</p>
+<ol>
+<li><strong>Eenheid: Stuk(s).</strong> Het product wordt per stuk gekocht en gestockeerd.</li>
+<li><strong>Kostprijs en verkoopprijs per stuk</strong>, niet per meter. Het basisprofiel
+   kost 46,13 € per stuk van 3 m.</li>
+<li><strong>Hercalculatie</strong> aanvinken.</li>
+<li><strong>Reken-UoM</strong>: de eenheid waarin de stuklijst telt.
+   * <strong>m</strong>: één stuk = de lengte (profielen, buizen, tape, rollen per meter);
+   * <strong>m²</strong>: één stuk = lengte × breedte (platen, folies, rollen per m²);
+   * <strong>m³</strong>: één stuk = lengte × breedte × hoogte.</li>
+<li><strong>Afmetingen (L × B × H)</strong> in <strong>millimeter</strong>. Voor het profiel: 3000 × 0 ×</li>
+<li>Rechts ervan staat de controle: <em>= 3,0000 m per stuk</em>.</li>
+<li><strong>Veiligheidsmarge (%)</strong> als je standaard extra voorziet voor snijverlies
+   of overlap (stap 6).</li>
+</ol>
+<p><img class="img-fluid" alt="Het basisprofiel: per stuk, met hercalculatie in meter en een lengte van 3000 mm" src="/tectora_knowledge/static/img/hercalc_product.png"></p>
+<p>Bij reken-UoM m mag je breedte en hoogte invullen ter info; ze tellen niet mee.
+Bij m² zijn lengte én breedte verplicht: een plaat van 1200 × 600 mm is
+0,72 m² per stuk.</p>
+<h2>Stap 2 — De stuklijst</h2>
+<p>Open de stuklijst van de werkpost (<strong>Productie › Producten › Stuklijsten</strong>, of
+de knop <strong>Stuklijsten</strong> op het product).</p>
+<ul>
+<li>Voeg het component toe. De <strong>eenheid van de lijn</strong> springt vanzelf naar de
+  reken-UoM (<strong>m</strong>), ook al staat het product per stuk.</li>
+<li>Vul de hoeveelheid in <strong>per hoeveelheid van de stuklijst</strong>: 1 m profiel per
+  1 m kraal.</li>
+<li>De kolom <strong>Omrekening</strong> toont wat dat in stuks is: <em>1,00 m ÷ 3 m per stuk =
+  0,33 stuks</em>.</li>
+</ul>
+<p><img class="img-fluid" alt="De stuklijst: de twee profielen in meter, met de omrekening naar stuks" src="/tectora_knowledge/static/img/hercalc_stuklijst.png"></p>
+<p>Componenten zonder hercalculatie (clips, schroeven, kit) blijven gewoon in
+stuks.</p>
+<h2>Stap 3 — De kost in het stuklijstoverzicht</h2>
+<p>Klik op de stuklijst op <strong>Overzicht stuklijst</strong>. Per component staat de kost
+voor de gevraagde hoeveelheid:</p>
+<table class="table table-sm">
+<thead>
+<tr>
+<th>Component</th>
+<th>Berekening</th>
+<th>Kost per m kraal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Basisprofiel</td>
+<td>1 m ÷ 3 m = 0,333 stuk × 46,13 €</td>
+<td>15,38 €</td>
+</tr>
+<tr>
+<td>Sierlijst</td>
+<td>1 m ÷ 3 m = 0,333 stuk × 138,39 €</td>
+<td>46,13 €</td>
+</tr>
+<tr>
+<td>Voegclips</td>
+<td>0,34 × 8,26 €</td>
+<td>2,81 €</td>
+</tr>
+<tr>
+<td>Schroeven</td>
+<td>4 × 0,02 €</td>
+<td>0,08 €</td>
+</tr>
+<tr>
+<td>Silirub</td>
+<td>0,05 × 8,40 €</td>
+<td>0,42 €</td>
+</tr>
+<tr>
+<td><strong>Kostprijs per eenheid</strong></td>
+<td></td>
+<td><strong>64,82 €</strong></td>
+</tr>
+</tbody>
+</table>
+<p><img class="img-fluid" alt="Het stuklijstoverzicht: één meter kraal kost 64,82 € aan materiaal" src="/tectora_knowledge/static/img/hercalc_overzicht.png"></p>
+<p>Het overzicht rondt <strong>niet</strong> af naar hele stukken: één meter kraal kost een
+derde van een profiel. Afronden gebeurt pas bij een echte bestelling (stap 5).</p>
+<p>Zet je bovenaan <strong>Aantal</strong> op 20, dan zie je de kost voor 20 m: 20 × 64,82 €.</p>
+<h2>Stap 4 — De kostprijs van de werkpost</h2>
+<p>Op de werkpost zelf (het verkochte product) staat onder de kostprijs de knop
+<strong>Kostprijs berekenen op basis van stuklijst</strong>. Die zet de kostprijs van de
+werkpost op de kost uit het overzicht: 64,82 € per meter.</p>
+<p><img class="img-fluid" alt="De werkpost met de knop om de kostprijs uit de stuklijst te berekenen" src="/tectora_knowledge/static/img/hercalc_werkpost.png"></p>
+<p>Gebruik de knop opnieuw wanneer de kostprijs van een component of de
+stuklijst verandert; de kostprijs van de werkpost volgt niet vanzelf.</p>
+<h2>Stap 5 — Op de offerte en de materiaallijst</h2>
+<p>Verkoop je <strong>20 m</strong> kraal, dan heeft de werf nodig:</p>
+<table class="table table-sm">
+<thead>
+<tr>
+<th>Component</th>
+<th>Nodig</th>
+<th>In stuks</th>
+<th>Te voorzien</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Basisprofiel</td>
+<td>20 m</td>
+<td>20 ÷ 3 = 6,67</td>
+<td><strong>7 stuks</strong></td>
+</tr>
+<tr>
+<td>Sierlijst</td>
+<td>20 m</td>
+<td>20 ÷ 3 = 6,67</td>
+<td><strong>7 stuks</strong></td>
+</tr>
+<tr>
+<td>Voegclips</td>
+<td>6,8</td>
+<td></td>
+<td>6,8</td>
+</tr>
+<tr>
+<td>Schroeven</td>
+<td>80</td>
+<td></td>
+<td>80</td>
+</tr>
+<tr>
+<td>Silirub</td>
+<td>1</td>
+<td></td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>De <strong>materiaallijst</strong> van het dakproject rondt componenten met
+  hercalculatie <strong>naar boven af op hele stukken, per orderlijn</strong>: 6,67 wordt
+  7. Dat is wat besteld en geleverd wordt.</li>
+<li>In de <strong>stuklijst op maat</strong> van de orderlijn (het stuklijst-icoon op de
+  lijn) zie je per component het totaal, de <strong>stuks</strong> en de <strong>kost = stuks ×
+  kostprijs</strong>. Ga met de muis over het aantal stuks voor de berekening.
+  Daar tellen de hele stukken: 7 × 46,13 € = 322,91 € voor het basisprofiel,
+  tegenover 20 × 15,38 € = 307,53 € in het overzicht. Het verschil is het
+  stuk dat overblijft.</li>
+</ul>
+<h2>Stap 6 — De veiligheidsmarge</h2>
+<p>Met een <strong>veiligheidsmarge</strong> op het product komt er eerst materiaal bij, daarna
+wordt omgerekend:</p>
+<ul>
+<li>5 % op het basisprofiel: 20 m + 5 % = 21 m ÷ 3 m = <strong>7 stuks</strong>;</li>
+<li>5 % bij 30 m: 31,5 m ÷ 3 m = 10,5 → <strong>11 stuks</strong> (zonder marge 10).</li>
+</ul>
+<p>De marge telt ook mee in het stuklijstoverzicht en in de kostprijs van de
+werkpost: 1 m wordt 1,05 m, dus 0,35 stuk. In de stuklijst op maat kan je de
+marge per lijn aanpassen.</p>
+<h2>Een voorbeeld in m²</h2>
+<p>Isolatieplaat van 1200 × 600 mm, reken-UoM <strong>m²</strong>: één plaat is 0,72 m². Een
+dak van 100 m² vraagt 100 ÷ 0,72 = 138,89 → <strong>139 platen</strong>. Met 3 %
+veiligheidsmarge: 103 m² ÷ 0,72 = 143,06 → <strong>144 platen</strong>.</p>
+<h2>Veelgemaakte fouten</h2>
+<ul>
+<li><strong>Prijs per meter laten staan.</strong> Na de overstap naar Stuk(s) moet de
+  kostprijs de prijs van één stuk zijn. Een profiel van 3 m aan 15,38 €/m
+  kost 46,13 € per stuk. Blijft de meterprijs staan, dan is de kost drie keer
+  te laag.</li>
+<li><strong>Afmetingen in meter ingevuld.</strong> Het veld is in millimeter: 3 m is 3000.</li>
+<li><strong>Breedte vergeten bij m².</strong> Zonder breedte is de oppervlakte per stuk 0 en
+  weigert het product de hercalculatie.</li>
+<li><strong>Verkeerde reken-UoM.</strong> Een rol tape reken je in m, een rol dampscherm in
+  m². Kies de eenheid waarin de stuklijst de hoeveelheid uitdrukt.</li>
+<li><strong>Eenheid van de stuklijstlijn aangepast.</strong> De lijn hoort in de reken-UoM
+  te staan; het platform zet ze er zelf in.</li>
+<li><strong>Kostprijs van de werkpost niet herberekend</strong> na een prijswijziging van
+  een component.</li>
+</ul>]]></field>
+    </record>
+
     <record id="article_project_dashboard" model="knowledge.article">
         <field name="name">Order bevestigd: het projectdashboard</field>
-        <field name="sequence">140</field>
+        <field name="sequence">150</field>
         <field name="parent_id" ref="category_project"/>
         <field name="body"><![CDATA[<p><em>Wat er bij de bevestiging ontstaat en hoe je de werf opvolgt op één scherm.</em></p>
 <p><strong>Voor wie:</strong> Projectleiding, Key users en beheer</p>
@@ -3234,7 +3472,7 @@ huidige fase. Vink een taak af waar ze staat.</p>
 
     <record id="article_planning" model="knowledge.article">
         <field name="name">Ploegen en planning</field>
-        <field name="sequence">150</field>
+        <field name="sequence">160</field>
         <field name="parent_id" ref="category_project"/>
         <field name="body"><![CDATA[<p><em>Ploegen samenstellen, een werf inplannen op een ploeg en de planning bijsturen.</em></p>
 <p><strong>Voor wie:</strong> Planning, Projectleiding</p>
@@ -3392,7 +3630,7 @@ de eigen omgeving (go-liveplan, taak K2).</p>
 
     <record id="article_material_purchase" model="knowledge.article">
         <field name="name">Materiaal: bestellen en leveren</field>
-        <field name="sequence">160</field>
+        <field name="sequence">170</field>
         <field name="parent_id" ref="category_material"/>
         <field name="body"><![CDATA[<p><em>Van materiaallijst naar inkooporders en leveringen, met de drie logistieke routes.</em></p>
 <p><strong>Voor wie:</strong> Aankoop en magazijn, Projectleiding</p>
@@ -3563,7 +3801,7 @@ elk project een <strong>bestellijst</strong> op het dashboard.</p>
 
     <record id="article_order_list_setup" model="knowledge.article">
         <field name="name">De bestellijst instellen</field>
-        <field name="sequence">170</field>
+        <field name="sequence">180</field>
         <field name="parent_id" ref="category_material"/>
         <field name="body"><![CDATA[<p><em>De standaardonderdelen van de bestellijst aanmaken, zodat elk nieuw project zijn bestellijst krijgt.</em></p>
 <p><strong>Voor wie:</strong> Aankoop en magazijn, Key users en beheer</p>
@@ -3652,7 +3890,7 @@ leveren</em>.</p>]]></field>
 
     <record id="article_portal_access" model="knowledge.article">
         <field name="name">Het medewerkersportaal: toegang geven en opvolgen</field>
-        <field name="sequence">180</field>
+        <field name="sequence">190</field>
         <field name="parent_id" ref="category_site"/>
         <field name="body"><![CDATA[<p><em>Voor kantoor: dakwerkers toegang geven, instellen wat ze zien en hun uren en verslagen opvolgen.</em></p>
 <p><strong>Voor wie:</strong> Planning, Projectleiding, Administratie</p>
@@ -3803,7 +4041,7 @@ uitvoeringsverslag</em> staan in de app <strong>Kennis</strong>; deel ze met de 
 
     <record id="article_portal_sites" model="knowledge.article">
         <field name="name">Mijn werven: het portaal op je smartphone</field>
-        <field name="sequence">190</field>
+        <field name="sequence">200</field>
         <field name="parent_id" ref="category_site"/>
         <field name="body"><![CDATA[<p><em>Inloggen, je werven vinden en alles lezen wat je voor de werf nodig hebt.</em></p>
 <p><strong>Voor wie:</strong> Dakwerkers</p>
@@ -3944,7 +4182,7 @@ nummer staat op het overzicht.</p>
 
     <record id="article_portal_hours" model="knowledge.article">
         <field name="name">Uren en uitvoeringsverslag op de werf</field>
-        <field name="sequence">200</field>
+        <field name="sequence">210</field>
         <field name="parent_id" ref="category_site"/>
         <field name="body"><![CDATA[<p><em>Start en stop bij aankomst en vertrek, en elke dag een kort verslag met foto's.</em></p>
 <p><strong>Voor wie:</strong> Dakwerkers</p>
@@ -4104,7 +4342,7 @@ de projectleider, die de uren verbetert.</p>
 
     <record id="article_settings" model="knowledge.article">
         <field name="name">Instellingen en stamgegevens: wat staat waar</field>
-        <field name="sequence">210</field>
+        <field name="sequence">220</field>
         <field name="parent_id" ref="category_admin"/>
         <field name="body"><![CDATA[<p><em>Het overzicht voor key users: waar je elk onderdeel van het platform instelt.</em></p>
 <p><strong>Voor wie:</strong> Key users en beheer</p>
@@ -4244,7 +4482,7 @@ veranderen niet. Importeren uit Excel kan via <em>Taaksjablonen importeren</em>.
 
     <record id="article_quotation_import" model="knowledge.article">
         <field name="name">Offertes uit het oude systeem</field>
-        <field name="sequence">220</field>
+        <field name="sequence">230</field>
         <field name="parent_id" ref="category_admin"/>
         <field name="body"><![CDATA[<p><em>Hoe de offertes uit Simpla in Odoo komen, en wat je nakijkt vóór je er een opnieuw verstuurt.</em></p>
 <p><strong>Voor wie:</strong> Key users en beheer, Verkoop</p>
@@ -4318,7 +4556,7 @@ het oude systeem (zie het go-liveplan, fase 3).</p>]]></field>
 
     <record id="article_invoicing" model="knowledge.article">
         <field name="name">Facturatie: voorschot, eindfactuur en creditnota</field>
-        <field name="sequence">230</field>
+        <field name="sequence">240</field>
         <field name="parent_id" ref="category_admin"/>
         <field name="body"><![CDATA[<p><em>Factureren vanuit de order, met de juiste btw, en de betaling opvolgen.</em></p>
 <p><strong>Voor wie:</strong> Administratie</p>
@@ -4414,7 +4652,7 @@ nacalculatie.</p>
 
     <record id="article_knowledge_admin" model="knowledge.article">
         <field name="name">De kennisbank gebruiken en beheren</field>
-        <field name="sequence">240</field>
+        <field name="sequence">250</field>
         <field name="parent_id" ref="category_admin"/>
         <field name="body"><![CDATA[<p><em>Artikels vinden in de app Kennis; voor key users: schrijven, video's insluiten en delen met de dakwerkers.</em></p>
 <p><strong>Voor wie:</strong> Iedereen, Key users en beheer</p>

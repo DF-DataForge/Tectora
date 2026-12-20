@@ -323,3 +323,65 @@ class TestSaleBom(TransactionCase):
         self.assertEqual(bom_line.uom_id, self.env.ref("uom.product_uom_square_meter"))
         with self.assertRaises(ValidationError):
             roll.tectora_recalc_margin = -1.0
+
+    def test_bom_overview_costs_the_pieces(self):
+        """The bill of materials overview costs a component with
+        hercalculatie per piece it needs: 1 m of a 3 m profile at 46,13 a
+        piece is a third of a piece, 15,38 (not 1 m read as 1000 pieces)."""
+        metre = self.env.ref("uom.product_uom_meter")
+        unit = self.env.ref("uom.product_uom_unit")
+        Product = self.env["product.product"]
+        edge = Product.create({
+            "name": "Leveren en plaatsen kraal", "type": "service", "uom_id": metre.id,
+        })
+        profile = Product.create({
+            "name": "Basisprofiel 3m", "type": "consu", "uom_id": unit.id,
+            "standard_price": 46.13,
+            "tectora_recalc": True, "tectora_recalc_uom": "m", "tectora_length_mm": 3000.0,
+        })
+        screw = Product.create({
+            "name": "Schroef", "type": "consu", "uom_id": unit.id, "standard_price": 0.02,
+        })
+        bom = self.env["mrp.bom"].create({
+            "product_tmpl_id": edge.product_tmpl_id.id,
+            "product_qty": 1.0,
+            "uom_id": metre.id,
+            "bom_line_ids": [
+                Command.create({"product_id": profile.id, "product_qty": 1.0}),
+                Command.create({"product_id": screw.id, "product_qty": 4.0}),
+            ],
+        })
+        self.assertEqual(bom.bom_line_ids[0].uom_id, metre)
+        Report = self.env["report.mrp.report_bom_structure"]
+        lines = Report._get_report_data(bom.id, searchQty=1)["lines"]
+        costs = {c["product_id"]: c["bom_cost"] for c in lines["components"]}
+        self.assertAlmostEqual(costs[profile.id], 15.38, places=2)
+        self.assertAlmostEqual(costs[screw.id], 0.08, places=2)
+        self.assertAlmostEqual(lines["bom_cost"], 15.46, places=2)
+        # 6 m sold: two pieces; with 5 % safety margin 6,3 m = 2,1 pieces.
+        lines = Report._get_report_data(bom.id, searchQty=6)["lines"]
+        self.assertAlmostEqual(lines["components"][0]["bom_cost"], 92.26, places=2)
+        # "Prijs berekenen uit stuklijst" on the product: the same cost.
+        edge.button_bom_cost()
+        self.assertAlmostEqual(edge.standard_price, 15.46, places=2)
+        # A bill of materials for 10 m: still per metre sold.
+        bom.product_qty = 10.0
+        bom.bom_line_ids[0].product_qty = 10.0
+        bom.bom_line_ids[1].product_qty = 40.0
+        edge.button_bom_cost()
+        self.assertAlmostEqual(edge.standard_price, 15.46, places=2)
+        bom.product_qty = 1.0
+        bom.bom_line_ids[0].product_qty = 1.0
+        bom.bom_line_ids[1].product_qty = 4.0
+
+        profile.tectora_recalc_margin = 5.0
+        lines = Report._get_report_data(bom.id, searchQty=6)["lines"]
+        self.assertAlmostEqual(lines["components"][0]["bom_cost"], 96.87, places=2)
+        edge.button_bom_cost()
+        self.assertAlmostEqual(edge.standard_price, 16.23, places=2)
+        # A stocked product with the same bill of materials: the standard
+        # lookup, the same cost.
+        goods = Product.create({"name": "Kraal als goed", "type": "consu", "uom_id": metre.id})
+        bom.copy({"product_tmpl_id": goods.product_tmpl_id.id})
+        goods.button_bom_cost()
+        self.assertAlmostEqual(goods.standard_price, 16.23, places=2)
