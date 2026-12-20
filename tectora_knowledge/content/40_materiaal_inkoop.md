@@ -90,6 +90,7 @@ elk project een **bestellijst** op het dashboard.
   leverancier levert.
 * De onderdelen stel je in onder **Project › Configuratie ›
   Bestellijst-onderdelen**, van lange naar korte levertijd.
+  Zie *De bestellijst instellen*.
 
 ## Wekelijks
 
