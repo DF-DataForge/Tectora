@@ -439,6 +439,8 @@ class TestOrderList(TransactionCase):
         Overview.invalidate_model()
         row = Overview.search([("roof_project_id", "=", roof.id)])
         self.assertEqual((row.vendor_id, row.purchase_state), (self.other_supplier, "rfq"))
+        order = material.purchase_order_id
+        self.assertEqual(row.purchase_order_links, [{"id": order.id, "name": order.name}])
 
     def test_copy_does_not_build_a_second_list(self):
         project = self._project()

@@ -45,6 +45,11 @@ class TectoraOrderProductOverview(models.Model):
         "purchase.order", string="Inkooporders", compute="_compute_material_lines"
     )
 
+    purchase_order_links = fields.Json(
+        string="Inkooporders (links)", compute="_compute_material_lines",
+        help="De inkooporders als [{id, name}], voor de links in de lijst.",
+    )
+
     def init(self):
         tools.drop_view_if_exists(self.env.cr, self._table)
         ranks = " ".join(
@@ -87,6 +92,9 @@ class TectoraOrderProductOverview(models.Model):
             row.material_line_ids = lines
             row.quantity = sum(line._quantity_in_product_uom() for line in lines)
             row.purchase_order_ids = lines.purchase_order_id
+            row.purchase_order_links = [
+                {"id": order.id, "name": order.name} for order in lines.purchase_order_id
+            ]
 
     def action_create_purchase_orders(self):
         """Order the selected products: the wizard of the material list, on

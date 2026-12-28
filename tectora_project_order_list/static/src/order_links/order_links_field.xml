@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="tectora_project_order_list.OrderLinksField">
+        <span class="o_tectora_order_links">
+            <t t-foreach="this.orders" t-as="order" t-key="order.id">
+                <a href="#" class="me-2" title="Inkooporder openen"
+                   t-on-click.stop.prevent="() => this.open(order)" t-out="order.name"/>
+            </t>
+        </span>
+    </t>
+
+</templates>

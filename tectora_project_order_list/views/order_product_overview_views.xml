@@ -31,7 +31,10 @@
                        decoration-warning="purchase_state == 'ordered'"
                        decoration-success="purchase_state == 'received'"/>
                 <field name="free_qty" optional="show"/>
-                <field name="purchase_order_ids" widget="many2many_tags" optional="show"/>
+                <!-- Each a link to its order; elsewhere on the row a click
+                     opens the product. -->
+                <field name="purchase_order_links" widget="tectora_order_links"
+                       string="Inkooporders" optional="show"/>
                 <field name="line_count" optional="hide"/>
                 <button name="action_open_material_lines" type="object" icon="view_list"
                         title="Materiaallijnen van dit product: leverancier, route of hoeveelheid aanpassen"/>
