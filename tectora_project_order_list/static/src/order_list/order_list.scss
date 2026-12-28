@@ -36,6 +36,12 @@
     }
 }
 
+// Every product of the project stays listed: the block scrolls instead.
+.o_tectora_order_list .o_tectora_order_vendors {
+    max-height: 24rem;
+    overflow-y: auto;
+}
+
 .o_tectora_order_board {
     .o_tectora_board_content {
         padding: 1rem;

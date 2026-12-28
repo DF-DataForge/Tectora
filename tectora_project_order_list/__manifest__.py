@@ -39,7 +39,7 @@ from an empty list of standard parts.
   and also in the material list's own purchase status ("Inkoopstatus") and
   purchase order, so the two never contradict each other.
     """,
-    "version": "20.0.1.12.1",
+    "version": "20.0.1.12.2",
     "category": "Project",
     "license": "Other proprietary",
     "author": "Data Forge",

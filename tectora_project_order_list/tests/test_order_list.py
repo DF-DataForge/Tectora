@@ -378,6 +378,29 @@ class TestOrderList(TransactionCase):
         )
         self.assertEqual(materials["vendors"][1]["states"][0]["key"], "to_order")
 
+    def test_material_list_shows_every_product_once(self):
+        """A product on several material lines is listed once, with the
+        total quantity and the status that is still behind."""
+        project = self._project()
+        roof = self.env["tectora.roof.project"].create({"name": "Werf", "project_id": project.id})
+        membrane = self.env["product.product"].create({
+            "name": "Membraan", "type": "consu",
+            "seller_ids": [(0, 0, {"partner_id": self.supplier.id, "price": 5})],
+        })
+        self.env["tectora.roof.material"].create([
+            {"project_id": roof.id, "product_id": membrane.id, "quantity": 3},
+            {"project_id": roof.id, "product_id": membrane.id, "quantity": 2},
+        ])
+        materials = project.tectora_get_order_list_data()["materials"]
+        self.assertEqual(materials["total"], 1)
+        vendor, = materials["vendors"]
+        self.assertEqual(vendor["name"], "Dakmaterialen NV")
+        product, = vendor["products"]
+        self.assertEqual(
+            (product["id"], product["quantity"], product["state"]),
+            (membrane.id, 5.0, "to_order"),
+        )
+
     def test_copy_does_not_build_a_second_list(self):
         project = self._project()
         copy = project.copy()

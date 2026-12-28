@@ -37,7 +37,8 @@ is reopened, and links to the order list on the task page.
   projects create theirs with **Bestellijst aanmaken** on the dashboard.
 - **Dashboard**: the block *Bestellijst* is per vendor by default: the
   material list from the bills of materials, grouped by each product's first
-  supplier (Purchase tab), with *Openen* on that list and *Onderdelen* on the
+  supplier (Purchase tab): every product once, whatever its lines, with its
+  total quantity and current purchase status (the step still behind), with *Openen* on that list and *Onderdelen* on the
   order list page. While the project has no material yet, it shows the
   progress and the next parts to order (tick them off in place).
 - **Order list page**: per line tick off, supplier, order date, expected
