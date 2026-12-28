@@ -8,13 +8,20 @@
             <div class="card-header d-flex align-items-center">
                 <i class="oi me-2" data-icon="list_alt"/>
                 <h4 class="mb-0">Bestellijst</h4>
-                <t t-if="!data.total">
+                <!-- Per vendor by default; the fixed parts take over only
+                     while the project has no material yet. -->
+                <t t-if="data.materials.total or !data.total">
                     <span t-if="data.materials.total" class="badge text-bg-light border ms-2"><t t-out="data.materials.done"/> / <t t-out="data.materials.total"/></span>
-                    <button class="btn btn-sm btn-primary ms-auto" t-on-click="() => this.openMaterials()">
+                    <button t-if="data.total" class="btn btn-sm btn-secondary ms-auto me-1"
+                            title="De afvinklijst met vaste onderdelen"
+                            t-on-click="() => this.openOrderBoard()">
+                        Onderdelen <t t-out="data.done"/> / <t t-out="data.total"/>
+                    </button>
+                    <button t-att-class="'btn btn-sm btn-primary ' + (data.total ? '' : 'ms-auto')" t-on-click="() => this.openMaterials()">
                         Openen <i class="oi ms-1" data-icon="arrow_forward"/>
                     </button>
                 </t>
-                <t t-if="data.total">
+                <t t-else="">
                     <span class="badge text-bg-light border ms-2"><t t-out="data.done"/> / <t t-out="data.total"/></span>
                     <span t-if="data.late" class="badge text-bg-danger ms-1"><t t-out="data.late"/> te laat</span>
                     <button class="btn btn-sm btn-primary ms-auto" t-on-click="() => this.openOrderBoard()">
@@ -23,9 +30,9 @@
                 </t>
             </div>
             <div class="card-body">
-                <!-- No parts set up: the order list is the material list,
-                     built from the bills of materials, per vendor. -->
-                <t t-if="!data.total and data.materials.total">
+                <!-- The order list is the material list, built from the bills
+                     of materials, per vendor (the product's first supplier). -->
+                <t t-if="data.materials.total">
                     <div class="progress mb-3" style="height: 6px;"
                          title="Besteld, ontvangen of uit voorraad">
                         <div class="progress-bar bg-success" t-att-style="'width: ' + data.materials.progress + '%'"/>

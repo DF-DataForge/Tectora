@@ -3812,10 +3812,12 @@ elk project een <strong>bestellijst</strong> op het dashboard.</p>
         <field name="body"><![CDATA[<p><em>De standaardonderdelen van de bestellijst aanmaken, zodat elk nieuw project zijn bestellijst krijgt.</em></p>
 <p><strong>Voor wie:</strong> Aankoop en magazijn, Key users en beheer</p>
 <blockquote>
-<p><strong>Niets instellen is ook goed.</strong> Zonder vaste onderdelen toont het blok
-<strong>Bestellijst</strong> op het projectdashboard automatisch de materiaallijst uit
-de stuklijsten van de order, per leverancier (de leverancier op het
-tabblad <em>Inkoop</em> van het product), met de status van de lijnen. <strong>Openen</strong>
+<p><strong>Niets instellen is ook goed.</strong> Het blok <strong>Bestellijst</strong> op het
+projectdashboard toont standaard de materiaallijst uit de stuklijsten van
+de order, per leverancier (de eerste leverancier op het tabblad <em>Inkoop</em>
+van het product), met de status van de lijnen. Zijn er ook vaste
+onderdelen, dan opent de knop <strong>Onderdelen</strong> die afvinklijst; zolang het
+project nog geen materiaal heeft, toont het blok de vaste onderdelen. <strong>Openen</strong>
 toont de lijst per leverancier, met de interne voorraad en de status per
 lijn; je groepeert ze ook per productcategorie, route of status en voegt
 er extra materiaal aan toe. De vaste onderdelen hieronder zijn een optie

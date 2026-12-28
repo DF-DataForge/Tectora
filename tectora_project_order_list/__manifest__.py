@@ -26,8 +26,9 @@ from an empty list of standard parts.
   account) and the order list line; the line's status follows it
   (te bestellen, uit stock, prijsaanvraag, besteld, ontvangen, afgevinkt) and
   shows when the expected delivery is late.
-* The **project dashboard** gets a "Bestellijst" block next to "Taken": the
-  progress and the next parts to order; "Openen" opens the order list page.
+* The **project dashboard** gets a "Bestellijst" block next to "Taken": per
+  vendor by default (the material list, by each product's first supplier);
+  the progress and the next parts to order while there is no material yet.
 * A task template can follow the order list ("Bestellijst afgevinkt"): the
   task is ticked off as soon as the whole order list is, and links to it on
   the task page.
@@ -38,7 +39,7 @@ from an empty list of standard parts.
   and also in the material list's own purchase status ("Inkoopstatus") and
   purchase order, so the two never contradict each other.
     """,
-    "version": "20.0.1.12.0",
+    "version": "20.0.1.12.1",
     "category": "Project",
     "license": "Other proprietary",
     "author": "Data Forge",
