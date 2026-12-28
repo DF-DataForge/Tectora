@@ -8,13 +8,20 @@
             <div class="card-header d-flex align-items-center">
                 <i class="oi me-2" data-icon="list_alt"/>
                 <h4 class="mb-0">Bestellijst</h4>
-                <t t-if="!data.total">
+                <!-- Per vendor by default; the fixed parts take over only
+                     while the project has no material yet. -->
+                <t t-if="data.materials.total or !data.total">
                     <span t-if="data.materials.total" class="badge text-bg-light border ms-2"><t t-out="data.materials.done"/> / <t t-out="data.materials.total"/></span>
-                    <button class="btn btn-sm btn-primary ms-auto" t-on-click="() => this.openMaterials()">
+                    <button t-if="data.total" class="btn btn-sm btn-secondary ms-auto me-1"
+                            title="De afvinklijst met vaste onderdelen"
+                            t-on-click="() => this.openOrderBoard()">
+                        Onderdelen <t t-out="data.done"/> / <t t-out="data.total"/>
+                    </button>
+                    <button t-att-class="'btn btn-sm btn-primary ' + (data.total ? '' : 'ms-auto')" t-on-click="() => this.openProducts()">
                         Openen <i class="oi ms-1" data-icon="arrow_forward"/>
                     </button>
                 </t>
-                <t t-if="data.total">
+                <t t-else="">
                     <span class="badge text-bg-light border ms-2"><t t-out="data.done"/> / <t t-out="data.total"/></span>
                     <span t-if="data.late" class="badge text-bg-danger ms-1"><t t-out="data.late"/> te laat</span>
                     <button class="btn btn-sm btn-primary ms-auto" t-on-click="() => this.openOrderBoard()">
@@ -23,27 +30,30 @@
                 </t>
             </div>
             <div class="card-body">
-                <!-- No parts set up: the order list is the material list,
-                     built from the bills of materials, per vendor. -->
-                <t t-if="!data.total and data.materials.total">
+                <!-- The order list is the material list, built from the bills
+                     of materials, per vendor (the product's first supplier). -->
+                <t t-if="data.materials.total">
                     <div class="progress mb-3" style="height: 6px;"
                          title="Besteld, ontvangen of uit voorraad">
                         <div class="progress-bar bg-success" t-att-style="'width: ' + data.materials.progress + '%'"/>
                     </div>
-                    <div class="small text-muted mb-1">Per leverancier, uit de stuklijsten van de order</div>
-                    <ul class="list-unstyled o_tectora_order_summary mb-0">
-                        <li t-foreach="data.materials.vendors" t-as="vendor" t-key="vendor.id">
-                            <a href="#" t-att-class="'flex-grow-1 o_tectora_order_name ' + (vendor.missing ? 'text-danger' : '')"
-                               t-on-click.prevent="() => this.openMaterials()">
+                    <div class="small text-muted mb-1">Alle producten uit de stuklijsten van de order, per leverancier</div>
+                    <div class="o_tectora_order_vendors">
+                        <t t-foreach="data.materials.vendors" t-as="vendor" t-key="vendor.id">
+                            <a href="#" t-att-class="'d-block fw-bold mt-2 o_tectora_order_name ' + (vendor.missing ? 'text-danger' : '')"
+                               t-on-click.prevent="() => this.openProducts()">
                                 <t t-out="vendor.name"/>
-                                <span class="small text-muted"> · <t t-out="vendor.count"/> lijn(en)<t t-if="vendor.in_stock">, <t t-out="vendor.in_stock"/> op voorraad</t></span>
+                                <span class="small fw-normal text-muted"> · <t t-out="vendor.count"/> product(en)</span>
                             </a>
-                            <span t-foreach="vendor.states" t-as="status" t-key="status.key"
-                                  t-att-class="'badge text-bg-' + status.tone">
-                                <t t-out="status.count"/> <t t-out="status.label"/>
-                            </span>
-                        </li>
-                    </ul>
+                            <ul class="list-unstyled o_tectora_order_summary mb-0">
+                                <li t-foreach="vendor.products" t-as="product" t-key="product.id">
+                                    <span class="flex-grow-1" t-out="product.name"/>
+                                    <span class="small text-muted text-nowrap me-2"><t t-out="product.quantity"/> <t t-out="product.uom"/></span>
+                                    <span t-att-class="'badge text-bg-' + product.tone" t-out="product.state_label"/>
+                                </li>
+                            </ul>
+                        </t>
+                    </div>
                 </t>
                 <t t-elif="!data.total">
                     <div class="text-muted">

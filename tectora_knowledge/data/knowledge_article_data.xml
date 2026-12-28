@@ -3687,6 +3687,14 @@ Materiaalbehoefte</strong> voor alle werven samen).</p>
 <li><strong>Sleep een kaart</strong> naar een andere kolom om de route te kiezen.</li>
 </ul>
 <p><img class="img-fluid" alt="Een kaart versleept naar Dropship" src="/tectora_knowledge/static/img/materiaal_bestelbord_gesleept.png"></p>
+<h2>Waar komt een materiaal vandaan?</h2>
+<p>In de materiaallijst staat achteraan elke lijn een klein <strong>i</strong>-icoon. Het
+opent een venster met de herkomst: per orderlijn van de verkooporder en per
+stuklijst hoeveel die bijdraagt aan de lijn, met het totaal. Bij een lijn die
+met de hand is toegevoegd (<em>Extra</em>) staat dat er.</p>
+<p>De bestellijst op het projectdashboard toont elk product één keer; <strong>Openen</strong>
+geeft dezelfde lijst, per leverancier, en het lijst-icoon achteraan opent de
+materiaallijnen van dat product.</p>
 <h2>Inkooporders aanmaken</h2>
 <ol>
 <li>Klik <strong>Inkooporders aanmaken</strong> (alles op het bord, of alleen de
@@ -3812,10 +3820,13 @@ elk project een <strong>bestellijst</strong> op het dashboard.</p>
         <field name="body"><![CDATA[<p><em>De standaardonderdelen van de bestellijst aanmaken, zodat elk nieuw project zijn bestellijst krijgt.</em></p>
 <p><strong>Voor wie:</strong> Aankoop en magazijn, Key users en beheer</p>
 <blockquote>
-<p><strong>Niets instellen is ook goed.</strong> Zonder vaste onderdelen toont het blok
-<strong>Bestellijst</strong> op het projectdashboard automatisch de materiaallijst uit
-de stuklijsten van de order, per leverancier (de leverancier op het
-tabblad <em>Inkoop</em> van het product), met de status van de lijnen. <strong>Openen</strong>
+<p><strong>Niets instellen is ook goed.</strong> Het blok <strong>Bestellijst</strong> op het
+projectdashboard toont standaard de materiaallijst uit de stuklijsten van
+de order, per leverancier (de eerste leverancier op het tabblad <em>Inkoop</em>
+van het product): elk product staat er één keer, met de totale hoeveelheid
+en zijn huidige bestelstatus, ook als het al besteld of ontvangen is. Zijn er ook vaste
+onderdelen, dan opent de knop <strong>Onderdelen</strong> die afvinklijst; zolang het
+project nog geen materiaal heeft, toont het blok de vaste onderdelen. <strong>Openen</strong>
 toont de lijst per leverancier, met de interne voorraad en de status per
 lijn; je groepeert ze ook per productcategorie, route of status en voegt
 er extra materiaal aan toe. De vaste onderdelen hieronder zijn een optie

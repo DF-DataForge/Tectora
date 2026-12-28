@@ -1247,6 +1247,21 @@ class SaleOrder(models.Model):
             result.append(vals)
         return result
 
+    def _tectora_material_origins(self, product):
+        """Where the order's need of ``product`` comes from: per order line
+        (and bill of materials) what it contributes, before the lines of a
+        product are added up into one material line. Worked out from the
+        order as it is now."""
+        self.ensure_one()
+        lines = self.order_line.filtered(lambda line: not line.display_type and line.product_id)
+        boms = self._tectora_find_boms(lines.product_id)
+        origins = []
+        for line in lines:
+            for vals in self._tectora_line_material_values(line, boms.get(line.product_id)):
+                if vals["product_id"] == product.id:
+                    origins.append(dict(vals, sale_order_line_id=line.id))
+        return origins
+
     def _tectora_generate_materials(self):
         """Explode every sold product into material requirements.
 

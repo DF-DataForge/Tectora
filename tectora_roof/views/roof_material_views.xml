@@ -26,7 +26,34 @@
                 <field name="is_extra" optional="show" readonly="1"/>
                 <field name="notes" optional="show"/>
                 <field name="currency_id" column_invisible="1"/>
+                <button name="action_open_origin" type="object" icon="info"
+                        title="Herkomst: uit welke orderlijnen en stuklijsten dit materiaal komt"
+                        invisible="not id"/>
             </list>
+        </field>
+    </record>
+
+    <!-- The pop-up behind the icon: where the material comes from. -->
+    <record id="view_tectora_roof_material_origin" model="ir.ui.view">
+        <field name="name">tectora.roof.material.origin</field>
+        <field name="model">tectora.roof.material</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <form string="Herkomst" create="0" edit="0" delete="0">
+                <group>
+                    <field name="product_id" readonly="1"/>
+                    <label for="quantity"/>
+                    <div class="o_row">
+                        <field name="quantity" readonly="1" class="oe_inline"/>
+                        <field name="product_uom_id" readonly="1" class="oe_inline"
+                               options="{'no_open': True}"/>
+                    </div>
+                </group>
+                <field name="origin_html" readonly="1" nolabel="1"/>
+                <footer>
+                    <button string="Sluiten" class="btn-primary" special="cancel"/>
+                </footer>
+            </form>
         </field>
     </record>
 

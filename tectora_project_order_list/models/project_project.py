@@ -106,6 +106,20 @@ class ProjectProject(models.Model):
             "context": {"default_project_id": self.id},
         }
 
+    def action_tectora_open_order_products(self):
+        """The order list per product: every product of the material list
+        once, per vendor, with where its order stands."""
+        self.ensure_one()
+        roof = self._tectora_ensure_roof_project()
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Bestellijst · %s", self.name),
+            "res_model": "tectora.order.product.overview",
+            "views": [(False, "list")],
+            "domain": [("roof_project_id", "=", roof.id)],
+            "context": {"search_default_group_vendor": 1},
+        }
+
     # ------------------------------------------------------------------ boards
     def _tectora_task_data(self, task):
         data = super()._tectora_task_data(task)
@@ -167,23 +181,47 @@ class ProjectProject(models.Model):
         }
 
     def _tectora_material_list_data(self):
-        """The order list nobody has to set up: the material list built
-        from the bills of materials of what was sold, per vendor (the one on
-        the product's purchase tab), with where its lines stand."""
+        """The order list nobody has to set up: every product of the
+        material list (built from the bills of materials of what was sold),
+        once, under its vendor (the one on the product's purchase tab), with
+        where its order stands."""
         Material = self.env["tectora.roof.material"]
         materials = self.roof_project_id.material_line_ids.filtered(
             lambda m: m.product_id.type == "consu" and m.quantity > 0
         )
         labels = dict(Material._fields["purchase_state"]._description_selection(self.env))
+        # From the least to the most advanced: a product on several lines
+        # shows the step that is still behind.
+        tones = {
+            "to_order": "danger", "rfq": "info", "ordered": "warning",
+            "received": "success", "stock": "secondary",
+        }
+        ranks = {state: rank for rank, state in enumerate(tones)}
         arranged = ("stock", "ordered", "received")
+        by_vendor = {}
+        for product, lines in materials.grouped("product_id").items():
+            # Once per product, under the vendor of its first line that has one.
+            vendor = lines.vendor_id[:1]
+            state = min(
+                (line.purchase_state or "to_order" for line in lines),
+                key=lambda key: ranks.get(key, 0),
+            )
+            by_vendor.setdefault(vendor, []).append({
+                "id": product.id,
+                "name": product.display_name,
+                "quantity": round(sum(line._quantity_in_product_uom() for line in lines), 2),
+                "uom": product.uom_id.name or "",
+                "state": state,
+                "state_label": labels.get(state, state),
+                "tone": tones.get(state, "secondary"),
+                "in_stock": all(line.stock_state == "enough" for line in lines),
+            })
         vendors = []
-        for vendor, lines in materials.grouped("vendor_id").items():
+        for vendor, products in by_vendor.items():
+            products.sort(key=lambda item: item["name"].lower())
             states = []
-            for state, tone in (
-                ("to_order", "danger"), ("rfq", "info"), ("ordered", "warning"),
-                ("received", "success"), ("stock", "secondary"),
-            ):
-                count = len(lines.filtered(lambda m: m.purchase_state == state))
+            for state, tone in tones.items():
+                count = len([item for item in products if item["state"] == state])
                 if count:
                     states.append({
                         "key": state, "label": labels.get(state, state),
@@ -193,17 +231,22 @@ class ProjectProject(models.Model):
                 "id": vendor.id or 0,
                 "name": vendor.display_name or self.env._("Geen leverancier"),
                 "missing": not vendor,
-                "count": len(lines),
-                "in_stock": len(lines.filtered(lambda m: m.stock_state == "enough")),
+                "count": len(products),
+                "in_stock": len([item for item in products if item["in_stock"]]),
                 "states": states,
+                "products": products,
             })
         # Without a vendor first: those cannot be ordered yet.
         vendors.sort(key=lambda v: (not v["missing"], v["name"].lower()))
-        done = len(materials.filtered(lambda m: m.purchase_state in arranged))
+        total = sum(vendor["count"] for vendor in vendors)
+        done = len([
+            item for vendor in vendors for item in vendor["products"]
+            if item["state"] in arranged
+        ])
         return {
-            "total": len(materials),
+            "total": total,
             "done": done,
-            "progress": round(100 * done / len(materials)) if materials else 0,
+            "progress": round(100 * done / total) if total else 0,
             "vendors": vendors,
         }
 

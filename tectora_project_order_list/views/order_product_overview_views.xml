@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- The order list per product: "Openen" on the dashboard block. One row
+         per product, under its vendor, with where its order stands. -->
+    <record id="view_tectora_order_product_overview_list" model="ir.ui.view">
+        <field name="name">tectora.order.product.overview.list</field>
+        <field name="model">tectora.order.product.overview</field>
+        <field name="arch" type="xml">
+            <list string="Bestellijst" create="0" edit="0" delete="0"
+                  decoration-muted="purchase_state == 'received'">
+                <header>
+                    <button name="action_create_purchase_orders" type="object"
+                            string="Inkooporders aanmaken" class="btn-primary"
+                            groups="purchase.group_purchase_user"
+                            help="Maakt per leverancier een inkooporder voor wat van de geselecteerde producten nog te bestellen is."/>
+                </header>
+                <field name="roof_project_id" optional="hide"/>
+                <field name="vendor_id"/>
+                <field name="product_id"/>
+                <field name="quantity"/>
+                <field name="product_uom_id"/>
+                <field name="purchase_state" widget="badge"
+                       decoration-danger="purchase_state == 'to_order'"
+                       decoration-muted="purchase_state == 'stock'"
+                       decoration-info="purchase_state == 'rfq'"
+                       decoration-warning="purchase_state == 'ordered'"
+                       decoration-success="purchase_state == 'received'"/>
+                <field name="free_qty" optional="show"/>
+                <field name="purchase_order_ids" widget="many2many_tags" optional="show"/>
+                <field name="line_count" optional="hide"/>
+                <button name="action_open_material_lines" type="object" icon="view_list"
+                        title="Materiaallijnen van dit product: leverancier, route of hoeveelheid aanpassen"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tectora_order_product_overview_search" model="ir.ui.view">
+        <field name="name">tectora.order.product.overview.search</field>
+        <field name="model">tectora.order.product.overview</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="product_id"/>
+                <field name="vendor_id"/>
+                <field name="roof_project_id"/>
+                <filter name="to_order" string="Te bestellen" domain="[('purchase_state', '=', 'to_order')]"/>
+                <filter name="in_order" string="In bestelling" domain="[('purchase_state', 'in', ('rfq', 'ordered'))]"/>
+                <filter name="arranged" string="Ontvangen of uit voorraad" domain="[('purchase_state', 'in', ('received', 'stock'))]"/>
+                <separator/>
+                <filter name="no_vendor" string="Zonder leverancier" domain="[('vendor_id', '=', False)]"/>
+                <group>
+                    <filter name="group_vendor" string="Leverancier" context="{'group_by': 'vendor_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'purchase_state'}"/>
+                    <filter name="group_project" string="Dakproject" context="{'group_by': 'roof_project_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+</odoo>

@@ -35,8 +35,13 @@ is reopened, and links to the order list on the task page.
 
 - A **new project** gets an order list with one line per part. Existing
   projects create theirs with **Bestellijst aanmaken** on the dashboard.
-- **Dashboard**: the block *Bestellijst* shows the progress and the next parts
-  to order (tick them off in place); *Openen* opens the order list page.
+- **Dashboard**: the block *Bestellijst* is per vendor by default: the
+  material list from the bills of materials, grouped by each product's first
+  supplier (Purchase tab): every product once, whatever its lines, with its
+  total quantity and current purchase status (the step still behind), with *Openen* on the same list as a page (one row per product,
+  `tectora.order.product.overview`, a view on the material lines) and *Onderdelen* on the
+  order list page. While the project has no material yet, it shows the
+  progress and the next parts to order (tick them off in place).
 - **Order list page**: per line tick off, supplier, order date, expected
   delivery date, status and **Bestellen**, which creates a request for
   quotation for the line's products, charged to the project (*Stock eerst*:
