@@ -17,7 +17,7 @@
                             t-on-click="() => this.openOrderBoard()">
                         Onderdelen <t t-out="data.done"/> / <t t-out="data.total"/>
                     </button>
-                    <button t-att-class="'btn btn-sm btn-primary ' + (data.total ? '' : 'ms-auto')" t-on-click="() => this.openMaterials()">
+                    <button t-att-class="'btn btn-sm btn-primary ' + (data.total ? '' : 'ms-auto')" t-on-click="() => this.openProducts()">
                         Openen <i class="oi ms-1" data-icon="arrow_forward"/>
                     </button>
                 </t>
@@ -41,7 +41,7 @@
                     <div class="o_tectora_order_vendors">
                         <t t-foreach="data.materials.vendors" t-as="vendor" t-key="vendor.id">
                             <a href="#" t-att-class="'d-block fw-bold mt-2 o_tectora_order_name ' + (vendor.missing ? 'text-danger' : '')"
-                               t-on-click.prevent="() => this.openMaterials()">
+                               t-on-click.prevent="() => this.openProducts()">
                                 <t t-out="vendor.name"/>
                                 <span class="small fw-normal text-muted"> · <t t-out="vendor.count"/> product(en)</span>
                             </a>

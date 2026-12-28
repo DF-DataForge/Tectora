@@ -400,6 +400,15 @@ class TestOrderList(TransactionCase):
             (product["id"], product["quantity"], product["state"]),
             (membrane.id, 5.0, "to_order"),
         )
+        # "Openen": the same, one row per product.
+        self.env.flush_all()
+        action = project.action_tectora_open_order_products()
+        row = self.env[action["res_model"]].search(action["domain"])
+        self.assertEqual(len(row), 1)
+        self.assertEqual(
+            (row.product_id, row.vendor_id, row.quantity, row.purchase_state, row.line_count),
+            (membrane, self.supplier, 5.0, "to_order", 2),
+        )
 
     def test_copy_does_not_build_a_second_list(self):
         project = self._project()

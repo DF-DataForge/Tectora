@@ -106,6 +106,20 @@ class ProjectProject(models.Model):
             "context": {"default_project_id": self.id},
         }
 
+    def action_tectora_open_order_products(self):
+        """The order list per product: every product of the material list
+        once, per vendor, with where its order stands."""
+        self.ensure_one()
+        roof = self._tectora_ensure_roof_project()
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Bestellijst · %s", self.name),
+            "res_model": "tectora.order.product.overview",
+            "views": [(False, "list")],
+            "domain": [("roof_project_id", "=", roof.id)],
+            "context": {"search_default_group_vendor": 1},
+        }
+
     # ------------------------------------------------------------------ boards
     def _tectora_task_data(self, task):
         data = super()._tectora_task_data(task)

@@ -39,7 +39,7 @@ from an empty list of standard parts.
   and also in the material list's own purchase status ("Inkoopstatus") and
   purchase order, so the two never contradict each other.
     """,
-    "version": "20.0.1.12.2",
+    "version": "20.0.1.13.0",
     "category": "Project",
     "license": "Other proprietary",
     "author": "Data Forge",
@@ -53,6 +53,7 @@ from an empty list of standard parts.
         "views/task_template_views.xml",
         "views/project_project_views.xml",
         "views/roof_material_views.xml",
+        "views/order_product_overview_views.xml",
         "wizard/order_list_import_views.xml",
         "views/menus.xml",
     ],
