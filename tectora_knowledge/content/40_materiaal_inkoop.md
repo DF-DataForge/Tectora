@@ -53,6 +53,17 @@ Materiaalbehoefte** voor alle werven samen).
 
 ![Een kaart versleept naar Dropship](../static/img/materiaal_bestelbord_gesleept.png)
 
+## Waar komt een materiaal vandaan?
+
+In de materiaallijst staat achteraan elke lijn een klein **i**-icoon. Het
+opent een venster met de herkomst: per orderlijn van de verkooporder en per
+stuklijst hoeveel die bijdraagt aan de lijn, met het totaal. Bij een lijn die
+met de hand is toegevoegd (*Extra*) staat dat er.
+
+De bestellijst op het projectdashboard toont elk product één keer; **Openen**
+geeft dezelfde lijst, per leverancier, en het lijst-icoon achteraan opent de
+materiaallijnen van dat product.
+
 ## Inkooporders aanmaken
 
 1. Klik **Inkooporders aanmaken** (alles op het bord, of alleen de

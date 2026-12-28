@@ -54,6 +54,26 @@ class TestMaterialExtra(TransactionCase):
         self.assertAlmostEqual(extra.cost_subtotal, 37.5)
         self.assertFalse(extra.sale_order_id)
 
+    def test_origin_of_a_material_line(self):
+        """The pop-up of the list: the order lines a material comes from,
+        and for an extra line that it was added by hand."""
+        self.order.write({
+            "order_line": [(0, 0, {"product_id": self.sold.id, "product_uom_qty": 2})],
+        })
+        self.order._tectora_generate_materials()
+        generated = self._materials()
+        self.assertEqual(generated.quantity, 6)
+        origins = self.order._tectora_material_origins(self.sold)
+        self.assertEqual([origin["quantity"] for origin in origins], [4, 2])
+        self.assertEqual(generated.origin_html.count("<tr>"), 4)
+        self.assertIn(self.order.name, generated.origin_html)
+        action = generated.action_open_origin()
+        self.assertEqual((action["res_id"], action["target"]), (generated.id, "new"))
+        extra = self.env["tectora.roof.material"].create({
+            "project_id": self.project.id, "product_id": self.extra.id, "quantity": 1,
+        })
+        self.assertIn("Met de hand toegevoegd", extra.origin_html)
+
     def test_extra_line_survives_the_order(self):
         """Building the list again replaces the lines of the order and
         leaves the extra ones, also one tied to that order."""
