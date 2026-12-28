@@ -105,6 +105,17 @@ class TectoraOrderProductOverview(models.Model):
         action["context"] = dict(action["context"], tectora_other_vendor=True)
         return action
 
+    def action_open_product(self):
+        """A click on a row: the product (its Purchase tab holds the vendors)."""
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "res_model": "product.product",
+            "res_id": self.product_id.id,
+            "views": [(False, "form")],
+            "target": "current",
+        }
+
     def action_open_material_lines(self):
         """The material lines of the product, to change the vendor, the
         route or the quantity."""

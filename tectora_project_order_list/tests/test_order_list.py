@@ -426,6 +426,7 @@ class TestOrderList(TransactionCase):
         Overview = self.env["tectora.order.product.overview"]
         row = Overview.search([("roof_project_id", "=", roof.id)])
         self.assertEqual(row.vendor_id, self.supplier)
+        self.assertEqual(row.action_open_product()["res_id"], membrane.id)
         action = row.action_order_at_other_vendor()
         self.assertTrue(action["context"]["tectora_other_vendor"])
         wizard = self.env[action["res_model"]].with_context(**action["context"]).create({

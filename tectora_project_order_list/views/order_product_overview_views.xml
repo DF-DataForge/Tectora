@@ -7,7 +7,9 @@
         <field name="name">tectora.order.product.overview.list</field>
         <field name="model">tectora.order.product.overview</field>
         <field name="arch" type="xml">
+            <!-- A click on a row opens the product. -->
             <list string="Bestellijst" create="0" edit="0" delete="0"
+                  action="action_open_product" type="object"
                   decoration-muted="purchase_state == 'received'">
                 <header>
                     <button name="action_create_purchase_orders" type="object"
