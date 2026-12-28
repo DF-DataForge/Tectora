@@ -62,7 +62,10 @@ met de hand is toegevoegd (*Extra*) staat dat er.
 
 De bestellijst op het projectdashboard toont elk product één keer; **Openen**
 geeft dezelfde lijst, per leverancier, en het lijst-icoon achteraan opent de
-materiaallijnen van dat product.
+materiaallijnen van dat product. Wil je bepaalde producten bij een andere
+leverancier bestellen, vink ze dan aan en kies **Acties › Bij andere
+leverancier bestellen**: je kiest de leverancier, de inkooporder gaat naar
+hem en de producten staan daarna onder die leverancier.
 
 ## Inkooporders aanmaken
 

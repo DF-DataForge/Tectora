@@ -472,6 +472,11 @@ class TectoraPurchaseFromMaterial(models.TransientModel):
                 if members.logistics_route_id != route:
                     values["logistics_route_id"] = route.id
                 members.sudo().write(values)
+                # Ordered at another vendor than its own: the line shows
+                # where it was ordered.
+                members.sudo().filtered(lambda m: m.vendor_id != vendor).write(
+                    {"vendor_id": vendor.id}
+                )
 
         if route.delivery_type == "dropship" and self.warehouse_pickup:
             # Also on an open order taken up again: its lines changed.

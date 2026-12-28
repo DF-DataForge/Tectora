@@ -33,7 +33,9 @@
                     <group string="Overschrijven (optioneel)">
                         <field name="logistics_route_id" options="{'no_create': True}"
                                placeholder="route van elke lijn"/>
+                        <!-- Required from "Bij andere leverancier bestellen". -->
                         <field name="vendor_id" options="{'no_create': True}"
+                               required="context.get('tectora_other_vendor')"
                                placeholder="leverancier van elke lijn"/>
                         <field name="date_planned"/>
                     </group>
