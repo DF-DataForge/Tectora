@@ -16,7 +16,9 @@
                             help="Maakt per leverancier een inkooporder voor wat van de geselecteerde producten nog te bestellen is."/>
                 </header>
                 <field name="roof_project_id" optional="hide"/>
-                <field name="vendor_id"/>
+                <!-- Hidden by default: the list opens grouped per vendor,
+                     whose name is on the group already. -->
+                <field name="vendor_id" optional="hide"/>
                 <field name="product_id"/>
                 <field name="quantity"/>
                 <field name="product_uom_id"/>
