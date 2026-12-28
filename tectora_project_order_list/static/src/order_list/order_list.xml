@@ -47,7 +47,8 @@
                             </a>
                             <ul class="list-unstyled o_tectora_order_summary mb-0">
                                 <li t-foreach="vendor.products" t-as="product" t-key="product.id">
-                                    <span class="flex-grow-1" t-out="product.name"/>
+                                    <a href="#" class="flex-grow-1 o_tectora_order_name" title="Product openen"
+                                       t-on-click.prevent="() => this.openProduct(product)" t-out="product.name"/>
                                     <span class="small text-muted text-nowrap me-2"><t t-out="product.quantity"/> <t t-out="product.uom"/></span>
                                     <span t-att-class="'badge text-bg-' + product.tone" t-out="product.state_label"/>
                                 </li>

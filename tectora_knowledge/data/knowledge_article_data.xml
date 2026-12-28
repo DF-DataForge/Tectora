@@ -3694,7 +3694,10 @@ stuklijst hoeveel die bijdraagt aan de lijn, met het totaal. Bij een lijn die
 met de hand is toegevoegd (<em>Extra</em>) staat dat er.</p>
 <p>De bestellijst op het projectdashboard toont elk product één keer; <strong>Openen</strong>
 geeft dezelfde lijst, per leverancier, en het lijst-icoon achteraan opent de
-materiaallijnen van dat product.</p>
+materiaallijnen van dat product. Wil je bepaalde producten bij een andere
+leverancier bestellen, vink ze dan aan en kies <strong>Acties › Bij andere
+leverancier bestellen</strong>: je kiest de leverancier, de inkooporder gaat naar
+hem en de producten staan daarna onder die leverancier.</p>
 <h2>Inkooporders aanmaken</h2>
 <ol>
 <li>Klik <strong>Inkooporders aanmaken</strong> (alles op het bord, of alleen de

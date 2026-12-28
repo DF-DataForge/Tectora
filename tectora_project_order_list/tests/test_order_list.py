@@ -410,6 +410,36 @@ class TestOrderList(TransactionCase):
             (membrane, self.supplier, 5.0, "to_order", 2),
         )
 
+    def test_order_products_at_another_vendor(self):
+        """"Acties › Bij andere leverancier bestellen": the selected product
+        is ordered at the chosen vendor and stands under it from then on."""
+        project = self._project()
+        roof = self.env["tectora.roof.project"].create({"name": "Werf", "project_id": project.id})
+        membrane = self.env["product.product"].create({
+            "name": "Membraan", "type": "consu",
+            "seller_ids": [(0, 0, {"partner_id": self.supplier.id, "price": 5})],
+        })
+        material = self.env["tectora.roof.material"].create({
+            "project_id": roof.id, "product_id": membrane.id, "quantity": 3,
+        })
+        self.env.flush_all()
+        Overview = self.env["tectora.order.product.overview"]
+        row = Overview.search([("roof_project_id", "=", roof.id)])
+        self.assertEqual(row.vendor_id, self.supplier)
+        self.assertEqual(row.action_open_product()["res_id"], membrane.id)
+        action = row.action_order_at_other_vendor()
+        self.assertTrue(action["context"]["tectora_other_vendor"])
+        wizard = self.env[action["res_model"]].with_context(**action["context"]).create({
+            "vendor_id": self.other_supplier.id,
+        })
+        wizard.action_create_purchase_orders()
+        self.assertEqual(material.purchase_order_id.partner_id, self.other_supplier)
+        self.assertEqual(material.vendor_id, self.other_supplier)
+        self.env.flush_all()
+        Overview.invalidate_model()
+        row = Overview.search([("roof_project_id", "=", roof.id)])
+        self.assertEqual((row.vendor_id, row.purchase_state), (self.other_supplier, "rfq"))
+
     def test_copy_does_not_build_a_second_list(self):
         project = self._project()
         copy = project.copy()

@@ -96,6 +96,26 @@ class TectoraOrderProductOverview(models.Model):
             lines |= row._tectora_material_lines()
         return lines.action_create_purchase_orders()
 
+    def action_order_at_other_vendor(self):
+        """Order the selected products at another vendor than their own
+        ("Acties" of the list): the same wizard, where the vendor to order
+        everything at has to be chosen. The products then stand under it."""
+        action = self.action_create_purchase_orders()
+        action["name"] = self.env._("Bij andere leverancier bestellen")
+        action["context"] = dict(action["context"], tectora_other_vendor=True)
+        return action
+
+    def action_open_product(self):
+        """A click on a row: the product (its Purchase tab holds the vendors)."""
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "res_model": "product.product",
+            "res_id": self.product_id.id,
+            "views": [(False, "form")],
+            "target": "current",
+        }
+
     def action_open_material_lines(self):
         """The material lines of the product, to change the vendor, the
         route or the quantity."""

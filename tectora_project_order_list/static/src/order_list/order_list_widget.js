@@ -40,6 +40,15 @@ export class OrderListWidget extends Component {
         return this.board.callProject(this.state, "action_tectora_open_order_products");
     }
 
+    openProduct(product) {
+        return this.board.action.doAction({
+            type: "ir.actions.act_window",
+            res_model: "product.product",
+            res_id: product.id,
+            views: [[false, "form"]],
+        });
+    }
+
     /** The material lines of the project, per vendor (to add material). */
     openMaterials() {
         return this.board.callProject(this.state, "action_view_tectora_materials");
