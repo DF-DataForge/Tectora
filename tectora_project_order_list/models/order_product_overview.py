@@ -1,9 +1,24 @@
 # -*- coding: utf-8 -*-
 from odoo import api, fields, models, tools
+from odoo.exceptions import UserError
+
+from .roof_material import SUPPLY_FLOWS
 
 # From the least to the most advanced: a product on several material lines
 # shows the step that is still behind.
 PRODUCT_STATES = ["to_order", "rfq", "ordered", "received", "stock"]
+
+
+# Where a product stands on its way to the site.
+LOGISTICS_STATES = [
+    ("to_decide", "Te bestellen of uit magazijn"),
+    ("rfq", "Prijsaanvraag"),
+    ("ordered", "Besteld — wacht op leverancier"),
+    ("to_forward", "In magazijn — nog naar de werf"),
+    ("to_prepare", "Uit magazijn — nog klaar te zetten"),
+    ("prepared", "Levering naar de werf klaargezet"),
+    ("delivered", "Geleverd op de werf"),
+]
 
 
 class TectoraOrderProductOverview(models.Model):
@@ -30,6 +45,33 @@ class TectoraOrderProductOverview(models.Model):
         ]._description_selection(self.env),
         string="Status", readonly=True,
         help="Bij meerdere materiaallijnen de stap die het verst achter staat.",
+    )
+    supply_flow = fields.Selection(
+        SUPPLY_FLOWS, string="Aanlevering", readonly=True,
+        help="Hoe het product op de werf komt: rechtstreeks van de "
+        "leverancier, via het magazijn (ontvangen en doorleveren) of uit de "
+        "voorraad van het magazijn.",
+    )
+    logistics_state = fields.Selection(
+        LOGISTICS_STATES, string="Stap",
+        compute="_compute_logistics", search="_search_logistics_state",
+        help="Waar het product staat op weg naar de werf.",
+    )
+    received_qty = fields.Float(
+        string="Ontvangen", digits="Product Unit", compute="_compute_logistics",
+        help="Ontvangen van de leverancier: in het magazijn, of op de werf "
+        "bij een rechtstreekse levering.",
+    )
+    site_qty = fields.Float(
+        string="Op levering naar werf", digits="Product Unit", compute="_compute_logistics",
+        help="Staat op een uitgaande levering van het magazijn naar de werf.",
+    )
+    site_done_qty = fields.Float(
+        string="Geleverd op werf", digits="Product Unit", compute="_compute_logistics",
+        help="Door het magazijn geleverd, of rechtstreeks door de leverancier.",
+    )
+    site_picking_ids = fields.Many2many(
+        "stock.picking", string="Leveringen naar de werf", compute="_compute_logistics"
     )
     line_count = fields.Integer(string="Materiaallijnen", readonly=True)
     material_line_ids = fields.Many2many(
@@ -62,6 +104,9 @@ class TectoraOrderProductOverview(models.Model):
                        (ARRAY[%(states)s])[
                            MIN(CASE COALESCE(m.purchase_state, 'to_order') %(ranks)s ELSE 1 END)
                        ] AS purchase_state,
+                       (ARRAY[%(flows)s])[
+                           MIN(CASE COALESCE(m.supply_flow, 'undecided') %(flow_ranks)s ELSE 1 END)
+                       ] AS supply_flow,
                        COUNT(*) AS line_count
                   FROM tectora_roof_material m
                   JOIN product_product p ON p.id = m.product_id
@@ -69,7 +114,14 @@ class TectoraOrderProductOverview(models.Model):
                  WHERE t.type = 'consu' AND m.quantity > 0
                  GROUP BY m.project_id, m.product_id
             )
-        """ % {"table": self._table, "states": states, "ranks": ranks})
+        """ % {
+            "table": self._table, "states": states, "ranks": ranks,
+            "flows": ", ".join("'%s'" % flow for flow, _label in SUPPLY_FLOWS),
+            "flow_ranks": " ".join(
+                "WHEN '%s' THEN %s" % (flow, rank)
+                for rank, (flow, _label) in enumerate(SUPPLY_FLOWS, 1)
+            ),
+        })
 
     def _tectora_material_lines(self):
         """The material lines behind this row."""
@@ -87,6 +139,84 @@ class TectoraOrderProductOverview(models.Model):
             row.material_line_ids = lines
             row.quantity = sum(line._quantity_in_product_uom() for line in lines)
             row.purchase_order_ids = lines.purchase_order_id
+
+    def _tectora_site_moves(self):
+        """The moves of this product on the outgoing deliveries from the
+        warehouse to the site of the roof project."""
+        self.ensure_one()
+        pickings = self.roof_project_id.material_picking_ids.filtered(
+            lambda picking: picking.state != "cancel" and picking.picking_type_code == "outgoing"
+        )
+        return pickings.move_ids.filtered(
+            lambda move: move.product_id == self.product_id and move.state != "cancel"
+        )
+
+    @api.depends("roof_project_id", "product_id")
+    def _compute_logistics(self):
+        for row in self:
+            unit = row.product_id.uom_id
+            lines = row._tectora_material_lines()
+            needed = sum(line._quantity_in_product_uom() for line in lines)
+            purchase_lines = (
+                lines.purchase_line_id | lines.order_list_product_ids.purchase_line_id
+            ).filtered(lambda line: line.state != "cancel")
+            received = sum(
+                line.uom_id._compute_quantity(line.qty_received, unit) for line in purchase_lines
+            )
+            moves = row._tectora_site_moves()
+            on_delivery = sum(
+                move.uom_id._compute_quantity(move.product_uom_qty, unit) for move in moves
+            )
+            delivered = sum(
+                move.uom_id._compute_quantity(move.quantity, unit)
+                for move in moves if move.state == "done"
+            )
+            flow = row.supply_flow
+            if flow == "site":
+                # The vendor's delivery on the site is the receipt.
+                delivered += received
+                state = {"rfq": "rfq", "ordered": "ordered", "received": "delivered"}.get(
+                    row.purchase_state, "to_decide"
+                )
+            elif unit.compare(needed, 0.0) > 0 and unit.compare(delivered, needed) >= 0:
+                state = "delivered"
+            elif unit.compare(on_delivery, 0.0) > 0 and unit.compare(on_delivery, needed) >= 0:
+                state = "prepared"
+            elif flow == "warehouse":
+                if unit.compare(received, on_delivery) > 0:
+                    state = "to_forward"
+                elif row.purchase_state == "rfq":
+                    state = "rfq"
+                else:
+                    state = "prepared" if unit.compare(on_delivery, 0.0) > 0 else "ordered"
+            elif flow == "stock":
+                state = "prepared" if unit.compare(on_delivery, 0.0) > 0 else "to_prepare"
+            else:
+                state = "to_decide"
+            row.received_qty = received
+            row.site_qty = on_delivery
+            row.site_done_qty = delivered
+            row.site_picking_ids = moves.picking_id
+            row.logistics_state = state
+
+    def _search_logistics_state(self, operator, value):
+        if operator not in ("=", "!=", "in", "not in"):
+            raise UserError(self.env._("Deze zoekbewerking wordt niet ondersteund."))
+        values = value if isinstance(value, (list, tuple, set)) else [value]
+        rows = self.search([]).filtered(lambda row: row.logistics_state in values)
+        return [("id", "not in" if operator in ("!=", "not in") else "in", rows.ids)]
+
+    def action_deliver_from_warehouse(self):
+        """The selected products come straight from the warehouse stock: an
+        outgoing delivery to the site, per roof project."""
+        lines = self.env["tectora.roof.material"]
+        for row in self:
+            lines |= row._tectora_material_lines()
+        return lines.action_deliver_from_warehouse()
+
+    def action_open_site_pickings(self):
+        self.ensure_one()
+        return self.site_picking_ids._tectora_site_action()
 
     def action_create_purchase_orders(self):
         """Order the selected products: the wizard of the material list, on

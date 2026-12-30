@@ -481,7 +481,7 @@ class TectoraProjectOrderLine(models.Model):
             product_line.move_id = move
             moves |= move
         # Confirmed, so the warehouse sees it, and reserved from the stock.
-        moves._action_confirm()
+        moves._action_confirm(merge=False)
         moves._action_assign()
         self.project_id.message_post(body=self.env._(
             "%(count)s product(en) van '%(part)s' uit het magazijn op %(picking)s.",
@@ -493,46 +493,9 @@ class TectoraProjectOrderLine(models.Model):
         """The project's open outgoing delivery of the order list, or a new
         one: from the company's warehouse to the site."""
         self.ensure_one()
-        project = self.project_id
-        company = self.company_id or self.env.company
-        warehouse = self.env["stock.warehouse"].search([("company_id", "=", company.id)], limit=1)
-        picking_type = warehouse.out_type_id
-        if not picking_type:
-            raise UserError(self.env._(
-                "Er is geen magazijn met een leveringsbewerking voor %s.", company.name
-            ))
-        origin = self.env._("%s · Bestellijst", project.name)
-        Picking = self.env["stock.picking"]
-        picking = Picking.search([
-            ("picking_type_id", "=", picking_type.id),
-            ("origin", "=", origin),
-            ("state", "not in", ("done", "cancel")),
-        ], limit=1, order="id desc")
-        if picking:
-            return picking
-        roof = project.roof_project_id
-        order = roof.sale_order_id if roof else False
-        partner = (order.partner_shipping_id if order else False) or project.partner_id
-        destination = (
-            picking_type.default_location_dest_id
-            or (partner and partner.property_stock_customer)
-            or self.env.ref("stock.stock_location_customers")
+        return self.env["stock.picking"]._tectora_site_picking(
+            project=self.project_id, company=self.company_id or self.env.company
         )
-        values = {
-            "picking_type_id": picking_type.id,
-            "partner_id": partner.id if partner else False,
-            "origin": origin,
-            "location_id": picking_type.default_location_src_id.id,
-            "location_dest_id": destination.id,
-            "company_id": company.id,
-        }
-        if roof and roof.planned_date_begin:
-            values["scheduled_date"] = roof.planned_date_begin
-        # With the roof project's transfers (tectora_roof_stock): on the roof
-        # project, so its material transfers do not ship these again.
-        if roof and "tectora_roof_project_id" in Picking._fields:
-            values["tectora_roof_project_id"] = roof.id
-        return Picking.create(values)
 
     def action_tectora_view_purchases(self):
         self.ensure_one()

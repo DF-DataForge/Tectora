@@ -9,6 +9,51 @@
             <xpath expr="//field[@name='partner_ref']" position="after">
                 <field name="tectora_order_line_id" invisible="not project_id"
                        options="{'no_create': True}"/>
+                <field name="tectora_delivery_flow" widget="badge"
+                       decoration-info="tectora_delivery_flow == 'site'"
+                       decoration-warning="tectora_delivery_flow == 'warehouse'"/>
+                <field name="tectora_to_forward" invisible="1"/>
+            </xpath>
+            <!-- Received in the warehouse for a project: on to the site. -->
+            <xpath expr="//header" position="inside">
+                <button name="action_tectora_deliver_to_site" type="object"
+                        string="Leveren naar de werf" icon="local_shipping" class="btn-primary"
+                        invisible="not tectora_to_forward"
+                        groups="stock.group_stock_user"
+                        help="Zet wat van deze order in het magazijn ontvangen is op een uitgaande levering naar de werf van het project."/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_tectora_view_site_pickings" type="object"
+                        class="oe_stat_button" icon="local_shipping"
+                        invisible="tectora_site_picking_count == 0">
+                    <field name="tectora_site_picking_count" widget="statinfo" string="Naar de werf"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Orders the vendor ships to the site apart from those that come to
+         the warehouse: by the operation of the order, whichever way it was
+         made (material list or order list). -->
+    <record id="view_purchase_order_filter_tectora_order_list" model="ir.ui.view">
+        <field name="name">purchase.order.search.tectora.order.list</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.view_purchase_order_filter"/>
+        <field name="priority">30</field>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='tectora_dropship']" position="replace">
+                <filter string="Rechtstreeks op de werf" name="tectora_dropship"
+                        domain="[('tectora_delivery_flow', '=', 'site')]"/>
+            </xpath>
+            <xpath expr="//filter[@name='tectora_warehouse']" position="replace">
+                <filter string="Levering aan magazijn" name="tectora_warehouse"
+                        domain="[('tectora_delivery_flow', '=', 'warehouse')]"/>
+                <filter string="Ontvangen, nog naar de werf" name="tectora_to_forward"
+                        domain="[('tectora_to_forward', '=', True)]"/>
+            </xpath>
+            <xpath expr="//filter[@name='tectora_group_route']" position="after">
+                <filter string="Levering" name="tectora_group_delivery_flow"
+                        context="{'group_by': 'tectora_delivery_flow'}"/>
             </xpath>
         </field>
     </record>

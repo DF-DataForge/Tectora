@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Project -> Werf -> Bestellijst: how the material of every project
+         reaches its site, and what the warehouse still has to do. -->
+
+    <!-- Every product of every project once: ordered to the site, ordered
+         via the warehouse, or from the warehouse stock, with its step. -->
+    <record id="action_tectora_logistics_overview" model="ir.actions.act_window">
+        <field name="name">Logistiek overzicht</field>
+        <field name="res_model">tectora.order.product.overview</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'search_default_group_project': 1, 'search_default_group_flow': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nog geen materiaal op de projecten</p>
+            <p>Hier staat per project elk product van de materiaallijst, met hoe het op de
+               werf komt: rechtstreeks van de leverancier, via het magazijn of uit de voorraad.</p>
+        </field>
+    </record>
+
+    <!-- Apart: the orders the vendor ships straight to the site. -->
+    <record id="action_tectora_purchase_to_site" model="ir.actions.act_window">
+        <field name="name">Inkooporders · rechtstreeks op de werf</field>
+        <field name="res_model">purchase.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('tectora_delivery_flow', '=', 'site')]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Geen inkooporders met levering op de werf</p>
+            <p>De leverancier levert deze orders rechtstreeks op de werf: er komt niets in het magazijn.</p>
+        </field>
+    </record>
+
+    <!-- The orders the warehouse receives, and then forwards to the site. -->
+    <record id="action_tectora_purchase_to_warehouse" model="ir.actions.act_window">
+        <field name="name">Inkooporders · via het magazijn</field>
+        <field name="res_model">purchase.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('tectora_delivery_flow', '=', 'warehouse')]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Geen inkooporders met levering aan het magazijn</p>
+            <p>Deze orders worden in het magazijn ontvangen. Daarna zet "Leveren naar de werf" op de
+               order het ontvangen materiaal op een uitgaande levering naar de werf.</p>
+        </field>
+    </record>
+
+    <!-- What leaves the warehouse for a site: from stock, or forwarded. -->
+    <record id="action_tectora_site_pickings" model="ir.actions.act_window">
+        <field name="name">Leveringen naar de werf</field>
+        <field name="res_model">stock.picking</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('tectora_roof_project_id', '!=', False), ('picking_type_code', '=', 'outgoing')]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nog geen leveringen naar een werf</p>
+            <p>De uitgaande leveringen van het magazijn naar de werven: materiaal uit de voorraad
+               en materiaal dat na ontvangst doorgeleverd wordt.</p>
+        </field>
+    </record>
+
+</odoo>

@@ -7,6 +7,33 @@
               parent="tectora_roof.menu_project_worksite"
               sequence="40"/>
 
+    <menuitem id="menu_tectora_logistics_overview"
+              name="Logistiek overzicht"
+              parent="menu_tectora_order_lists"
+              action="action_tectora_logistics_overview"
+              sequence="5"/>
+
+    <menuitem id="menu_tectora_purchase_to_site"
+              name="Inkooporders: rechtstreeks op de werf"
+              parent="menu_tectora_order_lists"
+              action="action_tectora_purchase_to_site"
+              groups="purchase.group_purchase_user"
+              sequence="30"/>
+
+    <menuitem id="menu_tectora_purchase_to_warehouse"
+              name="Inkooporders: via het magazijn"
+              parent="menu_tectora_order_lists"
+              action="action_tectora_purchase_to_warehouse"
+              groups="purchase.group_purchase_user"
+              sequence="32"/>
+
+    <menuitem id="menu_tectora_site_pickings"
+              name="Leveringen naar de werf"
+              parent="menu_tectora_order_lists"
+              action="action_tectora_site_pickings"
+              groups="stock.group_stock_user"
+              sequence="34"/>
+
     <menuitem id="menu_tectora_order_lines_project"
               name="Per project"
               parent="menu_tectora_order_lists"
