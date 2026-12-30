@@ -280,6 +280,7 @@ class TectoraEmployeePortal(CustomerPortal):
             "reports": project.execution_report_ids,
             "materials": project.material_line_ids,
             "execution_plan": project._tectora_execution_plan(),
+            "site_photos": project._tectora_site_photos(),
             "sections": project.section_ids,
             "roof_objects": project.roof_object_ids,
             "drawing_src": image_data_uri(drawing_png) if drawing_png else False,
@@ -564,6 +565,23 @@ class TectoraEmployeePortal(CustomerPortal):
             raise NotFound()
         stream = request.env["ir.binary"]._get_image_stream_from(
             attachment.sudo(), "raw", width=int(width or 0), height=int(height or 0),
+        )
+        return stream.get_response()
+
+    @http.route(
+        ["/my/werven/<int:project_id>/werffoto/<string:name>"],
+        type="http", auth="user", website=True,
+    )
+    def portal_site_photo_field(self, project_id, name, width=0, height=0, **kw):
+        """A photo of the site itself (Werf tab), on the execution plan."""
+        worker = self._tectora_worker()
+        if not worker:
+            raise NotFound()
+        project = self._tectora_site_for(worker, project_id)
+        if name not in dict(project._tectora_site_photos()):
+            raise NotFound()
+        stream = request.env["ir.binary"]._get_image_stream_from(
+            project, name, width=int(width or 0), height=int(height or 0),
         )
         return stream.get_response()
 

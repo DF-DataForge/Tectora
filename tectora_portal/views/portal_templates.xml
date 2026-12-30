@@ -693,7 +693,7 @@
     </template>
 
     <template id="portal_site_tab_execution" name="Portaal: uitvoeringsplan">
-        <t t-if="not execution_plan">
+        <t t-if="not execution_plan and not site_photos">
             <div class="alert alert-info" role="status">
                 Er staat nog geen uitvoeringsplan op deze werf: het volgt de offerte van het project.
             </div>
@@ -708,9 +708,23 @@
                     <i class="oi me-1" data-icon="picture_as_pdf"/>Uitvoeringsplan (pdf)
                 </a>
             </div>
-            <div class="table-responsive">
+            <div t-if="execution_plan" class="table-responsive">
                 <t t-call="tectora_portal.execution_plan_table"/>
             </div>
+            <!-- The photos of the site (Werf tab of the roof project). -->
+            <t t-if="site_photos">
+                <h5 class="mt-3">Foto's</h5>
+                <div class="row g-2">
+                    <div t-foreach="site_photos" t-as="photo" class="col-12 col-md-4">
+                        <a t-attf-href="/my/werven/#{site.id}/werffoto/#{photo[0]}" target="_blank"
+                           class="d-block text-decoration-none">
+                            <img t-attf-src="/my/werven/#{site.id}/werffoto/#{photo[0]}?width=800&amp;height=800"
+                                 class="img-fluid border rounded" loading="lazy" t-att-alt="photo[1]"/>
+                            <div class="small text-muted mt-1" t-out="photo[1]"/>
+                        </a>
+                    </div>
+                </div>
+            </t>
         </t>
     </template>
 

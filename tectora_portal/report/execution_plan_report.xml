@@ -41,6 +41,18 @@
                         <p t-else="" class="text-muted">
                             Er staan nog geen werken op de offerte van dit project.
                         </p>
+                        <!-- The photos of the site (Werf tab), each on a
+                             page that keeps it whole. -->
+                        <t t-set="site_photos" t-value="doc._tectora_site_photos()"/>
+                        <t t-if="site_photos">
+                            <h4 class="mt-4" style="page-break-before: always;">Foto's</h4>
+                            <div t-foreach="site_photos" t-as="photo" class="mb-3"
+                                 style="page-break-inside: avoid;">
+                                <div class="fw-bold mb-1" t-out="photo[1]"/>
+                                <img t-att-src="image_data_uri(doc[photo[0]])" t-att-alt="photo[1]"
+                                     style="max-width: 100%; max-height: 110mm;"/>
+                            </div>
+                        </t>
                     </div>
                 </t>
             </t>

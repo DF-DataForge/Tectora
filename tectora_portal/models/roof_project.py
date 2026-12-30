@@ -26,6 +26,16 @@ class TectoraRoofProject(models.Model):
     )
     execution_report_count = fields.Integer(compute="_compute_portal_totals")
 
+    def _tectora_site_photos(self):
+        """The photos of the site (Werf tab), for the execution plan:
+        [(field, label)] of the ones that are filled in."""
+        self.ensure_one()
+        return [
+            (name, self._fields[name].string)
+            for name in ("site_photo_top", "site_photo_facade", "site_photo_transport")
+            if self[name]
+        ]
+
     def _tectora_execution_plan(self):
         """The execution plan (uitvoeringsplan) for the crew: the quotation
         as it was made -- its chapters and the works to supply and place,
