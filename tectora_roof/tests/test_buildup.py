@@ -5,7 +5,7 @@ import json
 
 from odoo.tests import TransactionCase, tagged
 
-from ..models.roof_buildup import epdm_sheet_size, split_by_seams
+from ..models.roof_buildup import epdm_sheet_size, sheet_layout, split_by_seams
 
 
 @tagged("post_install", "-at_install")
@@ -74,6 +74,30 @@ class TestBuildup(TransactionCase):
                 [(0, 0), (9.4, 0), (9.4, 5.4), (0, 5.4)], [0.6] * 4)),
             (10.6, 6.6),
         )
+
+    def test_sheet_largest_development(self):
+        """Each end of a sheet takes the furthest reach of the sides facing
+        it: a side across the dimension never sets it, a side lying back
+        adds only what comes beyond the rectangle."""
+        # A strip of 2.45 x 0.65 m: one long side partly a rand with an
+        # upstand (0.35), partly a seam drawn 4 cm askew (0.15); the other
+        # sides a rand of 0.70.
+        length, width = sheet_layout(
+            [(0, 0), (0.8, 0), (2.45, 0.04), (2.45, 0.65), (0, 0.65)],
+            [0.35, 0.15, 0.70, 0.70, 0.70],
+        )
+        self.assertAlmostEqual(length["size"], 3.85, places=2)
+        self.assertAlmostEqual(width["size"], 1.70, places=2, msg="0,65 + 0,70 + 0,35")
+        self.assertEqual(sorted(width["ends"]), [0, 3], "not the short sides across it")
+        # A side lying 0.40 m back from the rectangle: its 0.70 adds 0.30,
+        # more than the seam (0.15) on the rectangle's edge.
+        length, width = sheet_layout(
+            [(0, 0), (4.55, 0), (4.55, 3.39), (2.45, 3.39), (2.45, 3.79), (0, 3.79)],
+            [0.70, 0.70, 0.70, 0.70, 0.15, 0.35],
+        )
+        self.assertAlmostEqual(length["size"], 5.60, places=2)
+        self.assertAlmostEqual(width["size"], 4.79, places=2, msg="3,79 + 0,70 + 0,30")
+        self.assertEqual(width["ends"], [0, 2])
 
     def test_seam_on_seam(self):
         """A seam ending on another seam divides only the sheet on its side,
@@ -164,6 +188,13 @@ class TestBuildup(TransactionCase):
         self.assertEqual(seam_end["total"], 0.15)
         self.assertEqual(sorted(e["seam"] for e in width["ends"]), [False, True])
         self.assertEqual(preview[0]["surface"], round(4.7 * 5.4, 2))
+        # What the sheet is needed for is no cutting loss: the surface, up
+        # the upstands and over the edges (sides of 5.40, 4.70 and 4.70 m x
+        # 0.50) and the overlap on the seam (5.40 x 0.15); the rest is.
+        self.assertAlmostEqual(preview[0]["edge_area"], 14.8 * 0.5, places=2)
+        self.assertAlmostEqual(preview[0]["overlap_area"], 0.81, places=2)
+        self.assertAlmostEqual(
+            preview[0]["waste"], round(6.6 * 5.45 - 25.38 - 7.4 - 0.81, 2), places=2)
         self.assertIn("naad 0,15 (overlap)", sheets[0].note)
         # Another overlap on the seam, given for this calculation.
         preview = self.project.tectora_preview_epdm_sheets(self.sections.ids, margin=0.1, seam_overlap=0.2)

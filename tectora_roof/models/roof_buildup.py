@@ -301,10 +301,14 @@ def sheet_layout(points, extensions):
     """How the sheet covering polygon ``points`` (m) is laid out: the
     smallest rectangle around it (aligned with one of its sides, so a roof
     drawn at an angle gets an angled sheet), each of its four sides moved out
-    by the largest ``extensions`` of the polygon sides lying on it.
+    to the furthest reach (the largest development) of the polygon sides
+    facing that way: where the side lies plus its ``extensions``. A side
+    across a dimension never sets it; a side lying back from the rectangle
+    adds only what reaches beyond it.
 
     Returns two dimensions, longest first, each {"base": extent of the
-    surface, "ends": [polygon side index or None, same], "size": total}."""
+    surface, "ends": [polygon side index or None, same], "adds": [what each
+    end adds beyond the surface], "size": total}."""
     n = len(points)
     if n < 3:
         return []
@@ -320,35 +324,54 @@ def sheet_layout(points, extensions):
         vs = [-x * uy + y * ux for x, y in points]
         area = (max(us) - min(us)) * (max(vs) - min(vs))
         if best is None or area < best[0] - 1e-9:
-            best = (area, us, vs)
+            best = (area, us, vs, ux, uy)
     if best is None:
         return []
-    _area, us, vs = best
+    _area, us, vs, ux, uy = best
+    # The outward normal of every side, along the rectangle's two axes.
+    signed = sum(
+        points[i][0] * points[(i + 1) % n][1] - points[(i + 1) % n][0] * points[i][1]
+        for i in range(n)
+    )
+    turn = 1.0 if signed >= 0 else -1.0
+    normals_u, normals_v = [], []
+    for i in range(n):
+        ax, ay = points[i]
+        bx, by = points[(i + 1) % n]
+        size = math.hypot(bx - ax, by - ay)
+        if size < 1e-9:
+            normals_u.append(0.0)
+            normals_v.append(0.0)
+            continue
+        nx, ny = turn * (by - ay) / size, -turn * (bx - ax) / size
+        normals_u.append(nx * ux + ny * uy)
+        normals_v.append(-nx * uy + ny * ux)
 
-    def end_side(values, target):
-        """The polygon side that sets the extension at this end."""
-        extent = max(values) - min(values)
-        tolerance = max(0.02, extent * 0.01)
-        on_side = [
-            i for i in range(n)
-            if abs(values[i] - target) <= tolerance
-            and abs(values[(i + 1) % n] - target) <= tolerance
-        ]
-        if not on_side:
-            # Only a corner touches this side: the sides meeting there.
-            on_side = [
-                i for i in range(n)
-                if abs(values[i] - target) <= tolerance
-                or abs(values[(i + 1) % n] - target) <= tolerance
-            ]
-        return max(on_side, key=lambda i: extensions[i]) if on_side else None
+    def end(values, normals, sign):
+        """(side, what it adds) at the low (-1) or high (+1) end: the side
+        facing that way whose extension reaches furthest."""
+        target = max(sign * value for value in values)
+        chosen, reach = None, target
+        for i in range(n):
+            facing = sign * normals[i]
+            if facing <= 1e-6:
+                continue  # across this dimension, or facing the other way
+            position = max(sign * values[i], sign * values[(i + 1) % n])
+            side_reach = position + extensions[i] * facing
+            if chosen is None or side_reach > reach + 1e-9:
+                chosen, reach = i, max(side_reach, target)
+        return chosen, reach - target
 
     dimensions = []
-    for values in (us, vs):
-        ends = [end_side(values, min(values)), end_side(values, max(values))]
+    for values, normals in ((us, normals_u), (vs, normals_v)):
+        low, high = end(values, normals, -1.0), end(values, normals, 1.0)
         base = max(values) - min(values)
-        size = base + sum(extensions[i] for i in ends if i is not None)
-        dimensions.append({"base": base, "ends": ends, "size": size})
+        dimensions.append({
+            "base": base,
+            "ends": [low[0], high[0]],
+            "adds": [low[1], high[1]],
+            "size": base + low[1] + high[1],
+        })
     dimensions.sort(key=lambda d: -d["size"])
     return dimensions
 
@@ -786,11 +809,16 @@ class TectoraRoofProject(models.Model):
                 dimensions = []
                 for label, dimension in zip((_("Lengte"), _("Breedte")), layout):
                     ends = []
-                    for side_index in dimension["ends"]:
+                    for side_index, add in zip(dimension["ends"], dimension["adds"]):
                         if side_index is None:
                             continue
                         side = sides[side_index]
                         ends.append({
+                            # What the side adds to the sheet, and how far
+                            # it lies back from the edge of the surface's
+                            # rectangle (its development less that).
+                            "add": round(add, 2),
+                            "setback": round(max(extensions[side_index] - add, 0.0), 2),
                             "label": side["label"],
                             "seam": side["seam"],
                             "upstand": round(side["upstand"], 2),
@@ -807,16 +835,34 @@ class TectoraRoofProject(models.Model):
                     })
                 length, width = dimensions[0]["size"], dimensions[1]["size"]
                 surface = _polygon_area_px(polygon)
-                waste = length * width - surface
+                # What the sheet is needed for: the surface, up the upstands
+                # and over the roof edges (per side its length x (upstand +
+                # edge width)) and the overlap on the seams. The rest is cut
+                # off: the margin, the corners, the rounding, the recesses.
+                count = len(polygon)
+                edge_area = overlap_area = 0.0
+                for i, side in enumerate(sides):
+                    (ax, ay), (bx, by) = polygon[i], polygon[(i + 1) % count]
+                    side_length = math.hypot(bx - ax, by - ay)
+                    if side["seam"]:
+                        overlap_area += side_length * seam_overlap
+                    else:
+                        edge_area += side_length * (side["upstand"] + side["width"])
+                waste = max(length * width - surface - edge_area - overlap_area, 0.0)
                 notes = [self._tectora_dimension_text(d) for d in dimensions]
-                notes.append(_("vlak %(surface)s m², doek %(sheet)s m², snijverlies %(waste)s m²",
-                               surface="%.2f" % surface, sheet="%.2f" % (length * width),
-                               waste="%.2f" % waste))
+                notes.append(_("vlak %(surface)s m² + opstanden en dakrand %(edges)s m² + "
+                               "naadoverlap %(overlap)s m² + snijverlies %(waste)s m² = "
+                               "doek %(sheet)s m²",
+                               surface="%.2f" % surface, edges="%.2f" % edge_area,
+                               overlap="%.2f" % overlap_area, waste="%.2f" % waste,
+                               sheet="%.2f" % (length * width)))
                 if width > EPDM_MAX_WIDTH:
                     notes.append(_("breder dan %s m: met een naad uit twee rollen") % EPDM_MAX_WIDTH)
                 result.append({
                     "dimensions": dimensions,
                     "surface": round(surface, 2),
+                    "edge_area": round(edge_area, 2),
+                    "overlap_area": round(overlap_area, 2),
                     "waste": round(waste, 2),
                     "waste_pct": round(waste / (length * width) * 100) if length * width else 0,
                     "margin": round(margin, 2),
@@ -841,8 +887,12 @@ class TectoraRoofProject(models.Model):
 
         parts = [_("%s vlak") % number(dimension["base"])]
         for end in dimension["ends"]:
+            # A side lying back from the edge of the rectangle adds less
+            # than its development.
+            back = (_(" − %s terugliggend = %s") % (number(end["setback"]), number(end["add"]))
+                    if end.get("setback") else "")
             if end["seam"]:
-                parts.append(_("naad %s (overlap)") % number(end["total"]))
+                parts.append(_("naad %s (overlap)") % number(end["total"]) + back)
                 continue
             detail = []
             if end["upstand"]:
@@ -850,7 +900,8 @@ class TectoraRoofProject(models.Model):
             if end["width"]:
                 detail.append(_("dakrand %s") % number(end["width"]))
             detail.append(_("marge %s") % number(end["margin"]))
-            parts.append("%s %s (%s)" % (end["label"], number(end["total"]), " + ".join(detail)))
+            parts.append("%s %s (%s)%s" % (
+                end["label"], number(end["total"]), " + ".join(detail), back))
         text = "%s: %s = %s" % (dimension["label"], " + ".join(parts), number(dimension["raw"]))
         if abs(dimension["size"] - dimension["raw"]) > 0.001:
             text += " → %s" % number(dimension["size"])
