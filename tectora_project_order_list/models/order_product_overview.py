@@ -206,7 +206,6 @@ class TectoraOrderProductOverview(models.Model):
         rows = self.search([]).filtered(lambda row: row.logistics_state in values)
         return [("id", "not in" if operator in ("!=", "not in") else "in", rows.ids)]
 
-    @api.model
     def action_add_products(self):
         """"Product toevoegen" above the list: a few products with their
         quantity, onto the material list of the project the list is of (to
