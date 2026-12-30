@@ -519,6 +519,26 @@ class TestOrderList(TransactionCase):
         self.assertFalse(order.tectora_to_forward, "everything received is on its way")
         self.assertEqual(order.tectora_site_picking_ids, picking)
 
+    def test_add_products_to_the_order_list(self):
+        """"Product toevoegen": the products are extra material lines and
+        stand on the order list per product."""
+        project = self._project()
+        roof = self.env["tectora.roof.project"].create({"name": "Werf", "project_id": project.id})
+        action = project.action_tectora_open_order_products()
+        Overview = self.env[action["res_model"]].with_context(**action["context"])
+        add = Overview.action_add_products()
+        self.assertEqual(add["context"]["default_roof_project_id"], roof.id)
+        wizard = self.env[add["res_model"]].with_context(**add["context"]).create({
+            "line_ids": [(0, 0, {"product_id": self.product.id, "quantity": 7})],
+        })
+        wizard.action_add()
+        material = roof.material_line_ids
+        self.assertEqual((material.product_id, material.quantity, material.is_extra),
+                         (self.product, 7, True))
+        self.env.flush_all()
+        row = Overview.search(action["domain"])
+        self.assertEqual((row.product_id, row.quantity), (self.product, 7.0))
+
     def test_copy_does_not_build_a_second_list(self):
         project = self._project()
         copy = project.copy()

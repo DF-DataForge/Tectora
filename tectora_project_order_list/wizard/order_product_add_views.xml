@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- "Product toevoegen" on the order list per product. -->
+    <record id="view_tectora_order_product_add_form" model="ir.ui.view">
+        <field name="name">tectora.order.product.add.form</field>
+        <field name="model">tectora.order.product.add</field>
+        <field name="arch" type="xml">
+            <form string="Producten toevoegen aan de bestellijst">
+                <group>
+                    <field name="roof_project_id" options="{'no_create': True}"
+                           readonly="context.get('tectora_fixed_project')"/>
+                </group>
+                <field name="line_ids" nolabel="1">
+                    <list editable="bottom">
+                        <field name="product_id" options="{'no_create': True}"/>
+                        <field name="quantity"/>
+                        <field name="uom_id"/>
+                        <field name="vendor_id" optional="show"/>
+                        <field name="free_qty" optional="show"/>
+                        <field name="note" optional="show"/>
+                    </list>
+                </field>
+                <div class="text-muted small">
+                    De producten komen als extra lijnen op de materiaallijst van het project en
+                    staan daarna op de bestellijst: te bestellen, of te leveren vanuit het magazijn.
+                </div>
+                <footer>
+                    <button name="action_add" type="object" string="Toevoegen" class="btn-primary"/>
+                    <button string="Annuleren" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

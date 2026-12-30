@@ -12,6 +12,9 @@
                   action="action_open_product" type="object"
                   decoration-muted="purchase_state == 'received'">
                 <header>
+                    <button name="action_add_products" type="object"
+                            string="Product toevoegen" icon="add" display="always"
+                            help="Voegt producten met hun hoeveelheid toe aan de bestellijst van het project, bovenop wat de stuklijsten geven."/>
                     <button name="action_create_purchase_orders" type="object"
                             string="Inkooporders aanmaken" class="btn-primary"
                             groups="purchase.group_purchase_user"

@@ -206,6 +206,24 @@ class TectoraOrderProductOverview(models.Model):
         rows = self.search([]).filtered(lambda row: row.logistics_state in values)
         return [("id", "not in" if operator in ("!=", "not in") else "in", rows.ids)]
 
+    @api.model
+    def action_add_products(self):
+        """"Product toevoegen" above the list: a few products with their
+        quantity, onto the material list of the project the list is of (to
+        choose when it shows all projects)."""
+        roof_id = self.env.context.get("default_roof_project_id") or self[:1].roof_project_id.id
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Producten toevoegen aan de bestellijst"),
+            "res_model": "tectora.order.product.add",
+            "views": [(False, "form")],
+            "target": "new",
+            "context": {
+                "default_roof_project_id": roof_id,
+                "tectora_fixed_project": bool(self.env.context.get("default_roof_project_id")),
+            },
+        }
+
     def action_deliver_from_warehouse(self):
         """The selected products come straight from the warehouse stock: an
         outgoing delivery to the site, per roof project."""

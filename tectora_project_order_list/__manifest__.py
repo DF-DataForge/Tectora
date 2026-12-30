@@ -58,6 +58,7 @@ from an empty list of standard parts.
         "views/roof_material_views.xml",
         "views/order_product_overview_views.xml",
         "wizard/order_list_import_views.xml",
+        "wizard/order_product_add_views.xml",
         "views/logistics_views.xml",
         "views/menus.xml",
     ],

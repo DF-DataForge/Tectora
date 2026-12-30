@@ -89,6 +89,17 @@ De kolom **Aanlevering** van de bestellijst per product toont welke.
 | **Besteld — via het magazijn** | Inkooporder met een ontvangst in het magazijn. | Ontvangen, daarna **Leveren naar de werf** op de inkooporder. |
 | **Uit het magazijn (voorraad)** | Niet besteld: het ligt in het magazijn. | **Leveren vanuit magazijn** op de bestellijst zet het op een uitgaande levering. |
 
+### Product toevoegen
+
+**Product toevoegen** boven de bestellijst per product (altijd zichtbaar):
+een venster met een lijstje *product – hoeveelheid – notitie*; per product
+staan de eenheid, de eerste leverancier en de vrije voorraad erbij. De
+producten komen als **extra lijnen** op de materiaallijst van het project
+(ze blijven staan als de lijst opnieuw uit de order opgebouwd wordt) en
+staan meteen op de bestellijst: te bestellen of te leveren vanuit het
+magazijn. Vanuit een project ligt het dakproject vast; in het logistiek
+overzicht kies je het.
+
 ### Leveren vanuit magazijn (selecteren en actie)
 
 Op de bestellijst per product (dashboard › Bestellijst › *Openen*, of

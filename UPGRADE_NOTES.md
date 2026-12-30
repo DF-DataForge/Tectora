@@ -296,3 +296,4 @@ Releases and the modules they need upgraded:
 | Nieuw **Logistiek overzicht** (Project › Werf › Bestellijst): per project en aanlevering elk product met zijn stap, plus het menu **Leveringen naar de werf**. De module hangt nu af van `tectora_roof_stock` | `tectora_project_order_list` (20.0.1.15.0) |
 | Een backorder van een materiaallevering blijft aan het dakproject hangen | `tectora_roof_stock` (20.0.1.0.1) |
 | Magazijnorder: **Leveren naar de werf** staat al op de bevestigde order, niet pas na ontvangst: de uitgaande levering wacht dan op voorraad en reserveert na de ontvangst. Het filter heet nu *Nog naar de werf klaar te zetten* | `tectora_project_order_list` (20.0.1.15.0) |
+| Bestellijst per product: knop **Product toevoegen** (altijd zichtbaar) opent een venster om producten met hun hoeveelheid toe te voegen; ze komen als extra lijnen op de materiaallijst van het project en staan meteen op de bestellijst | `tectora_project_order_list` (20.0.1.15.0) |
