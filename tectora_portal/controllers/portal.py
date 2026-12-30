@@ -25,11 +25,14 @@ from odoo.addons.portal.controllers.portal import CustomerPortal, pager as porta
 
 _logger = logging.getLogger(__name__)
 
-TABS = ("overview", "materials", "plan", "report")
+TABS = ("overview", "materials", "plan", "execution", "report")
 PDF_REPORTS = {
     "meetblad": ("tectora_roof.action_report_roof_project", "Meetblad"),
     "werfblad": ("tectora_roof.action_report_roof_project_info", "Werfblad"),
+    "uitvoeringsplan": ("tectora_portal.action_report_execution_plan", "Uitvoeringsplan"),
 }
+# A pdf that belongs to a segment is only for who sees that segment.
+PDF_SEGMENTS = {"uitvoeringsplan": "execution"}
 MAX_PHOTOS = 20
 MAX_PHOTO_BYTES = 15 * 1024 * 1024
 
@@ -276,6 +279,7 @@ class TectoraEmployeePortal(CustomerPortal):
             "timers": project.timer_ids.filtered(lambda timer: timer.state != "cancelled"),
             "reports": project.execution_report_ids,
             "materials": project.material_line_ids,
+            "execution_plan": project._tectora_execution_plan(),
             "sections": project.section_ids,
             "roof_objects": project.roof_object_ids,
             "drawing_src": image_data_uri(drawing_png) if drawing_png else False,
@@ -575,6 +579,10 @@ class TectoraEmployeePortal(CustomerPortal):
         project = self._tectora_site_for(worker, project_id)
         if kind not in PDF_REPORTS:
             raise NotFound()
+        if kind in PDF_SEGMENTS:
+            refused = self._tectora_segment_refused(worker, project, PDF_SEGMENTS[kind], "overview")
+            if refused:
+                return refused
         report_ref, label = PDF_REPORTS[kind]
         try:
             pdf, _content_type = request.env["ir.actions.report"].sudo()._render_qweb_pdf(

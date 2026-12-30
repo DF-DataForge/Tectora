@@ -60,6 +60,10 @@ class ResPartner(models.Model):
         string="Materialen", default=True, help="Tab Materialen: de materiaallijst van de werf.")
     tectora_portal_show_plan = fields.Boolean(
         string="Plan", default=True, help="Tab Plan: het dakplan en de werkdagen.")
+    tectora_portal_show_execution = fields.Boolean(
+        string="Uitvoeringsplan", default=True,
+        help="Tab Uitvoeringsplan: de werken van de offerte (leveren en "
+        "plaatsen) met hun aantallen, zonder prijzen; ook als pdf.")
     tectora_portal_show_report = fields.Boolean(
         string="Uitvoeringsverslag", default=True,
         help="Tab Uitvoeringsverslag: verslagen en foto's indienen.")
@@ -84,6 +88,7 @@ class ResPartner(models.Model):
             "overview": self.tectora_portal_show_overview,
             "materials": self.tectora_portal_show_materials,
             "plan": self.tectora_portal_show_plan,
+            "execution": self.tectora_portal_show_execution,
             "report": self.tectora_portal_show_report,
             "hours": self.tectora_portal_show_hours,
         }

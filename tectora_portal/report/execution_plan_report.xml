@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- The execution plan (uitvoeringsplan) of a roof project: the works of
+         its quotation (leveren en plaatsen) with their quantities, without
+         prices. For the crew: on the portal as a tab and as this pdf. -->
+    <record id="action_report_execution_plan" model="ir.actions.report">
+        <field name="name">Uitvoeringsplan</field>
+        <field name="model">tectora.roof.project</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">tectora_portal.report_execution_plan</field>
+        <field name="print_report_name">'Uitvoeringsplan %s' % (object.code)</field>
+        <field name="binding_model_id" ref="tectora_roof.model_tectora_roof_project"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_execution_plan">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h3 class="mb-1">
+                            Uitvoeringsplan <t t-out="doc.code"/> — <t t-out="doc.name"/>
+                        </h3>
+                        <div class="row small mb-3">
+                            <div class="col-7">
+                                <strong>Klant:</strong>
+                                <t t-out="doc.partner_id.display_name or '-'"/><br/>
+                                <strong>Werfadres:</strong>
+                                <t t-out="doc.address or '-'"/>
+                            </div>
+                            <div class="col-5">
+                                <strong>Offerte:</strong>
+                                <t t-out="doc.sale_order_id.name or '-'"/><br/>
+                                <strong>Projecttype:</strong>
+                                <t t-out="doc._project_type_label()"/>
+                            </div>
+                        </div>
+                        <t t-set="execution_plan" t-value="doc._tectora_execution_plan()"/>
+                        <t t-if="execution_plan" t-call="tectora_portal.execution_plan_table"/>
+                        <p t-else="" class="text-muted">
+                            Er staan nog geen werken op de offerte van dit project.
+                        </p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

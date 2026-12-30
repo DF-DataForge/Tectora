@@ -189,6 +189,12 @@
                             <i class="oi me-1" data-icon="map"/>Plan
                         </a>
                     </li>
+                    <li t-if="segments['execution']" class="nav-item" role="presentation">
+                        <a t-attf-class="nav-link #{'active' if tab == 'execution' else ''}" data-bs-toggle="tab"
+                           data-tab="execution" href="#tab-execution" role="tab">
+                            Uitvoeringsplan
+                        </a>
+                    </li>
                     <li t-if="segments['report']" class="nav-item" role="presentation">
                         <a t-attf-class="nav-link #{'active' if tab == 'report' else ''}" data-bs-toggle="tab"
                            data-tab="report" href="#tab-report" role="tab">
@@ -207,12 +213,15 @@
                     <div t-if="segments['plan']" t-attf-class="tab-pane fade #{'show active' if tab == 'plan' else ''}" id="tab-plan" role="tabpanel">
                         <t t-call="tectora_portal.portal_site_tab_plan"/>
                     </div>
+                    <div t-if="segments['execution']" t-attf-class="tab-pane fade #{'show active' if tab == 'execution' else ''}" id="tab-execution" role="tabpanel">
+                        <t t-call="tectora_portal.portal_site_tab_execution"/>
+                    </div>
                     <div t-if="segments['report']" t-attf-class="tab-pane fade #{'show active' if tab == 'report' else ''}" id="tab-report" role="tabpanel">
                         <t t-call="tectora_portal.portal_site_tab_report"/>
                     </div>
                 </div>
 
-                <div t-if="not (segments['overview'] or segments['materials'] or segments['plan'] or segments['report'])"
+                <div t-if="not (segments['overview'] or segments['materials'] or segments['plan'] or segments['execution'] or segments['report'])"
                      class="alert alert-light border">Er zijn geen onderdelen van de werf zichtbaar op jouw portaal.</div>
 
                 <t t-if="segments['hours'] and running_timer and can_stop_team" t-call="tectora_portal.portal_site_stop_modal"/>
@@ -639,6 +648,68 @@
                         </tr>
                     </tfoot>
                 </table>
+            </div>
+        </t>
+    </template>
+
+    <!-- ===================================================== uitvoeringsplan -->
+    <!-- The quotation's works (leveren en plaatsen) with their quantities,
+         without prices. Shared by the tab and the pdf: expects
+         `execution_plan`. -->
+    <template id="execution_plan_table" name="Uitvoeringsplan: tabel">
+        <table class="table table-sm align-middle">
+            <thead>
+                <tr>
+                    <th>Werk</th>
+                    <th class="text-end">Aantal</th>
+                    <th>Eenheid</th>
+                </tr>
+            </thead>
+            <tbody>
+                <t t-foreach="execution_plan" t-as="row">
+                    <tr t-if="row['type'] == 'section'" class="table-secondary">
+                        <th colspan="3" class="text-uppercase" t-out="row['name']"/>
+                    </tr>
+                    <tr t-elif="row['type'] == 'subsection'" class="table-light">
+                        <th colspan="3" t-out="row['name']"/>
+                    </tr>
+                    <tr t-elif="row['type'] == 'note'">
+                        <td colspan="3" class="fst-italic text-muted" style="white-space: pre-line;"
+                            t-out="row['name']"/>
+                    </tr>
+                    <tr t-else="">
+                        <td>
+                            <t t-out="row['name']"/>
+                            <div t-if="row['detail']" class="text-muted small" style="white-space: pre-line;"
+                                 t-out="row['detail']"/>
+                        </td>
+                        <td class="text-end fw-bold text-nowrap"
+                            t-out="('%.2f' % row['quantity']).rstrip('0').rstrip('.')"/>
+                        <td class="text-nowrap" t-out="row['uom']"/>
+                    </tr>
+                </t>
+            </tbody>
+        </table>
+    </template>
+
+    <template id="portal_site_tab_execution" name="Portaal: uitvoeringsplan">
+        <t t-if="not execution_plan">
+            <div class="alert alert-info" role="status">
+                Er staat nog geen uitvoeringsplan op deze werf: het volgt de offerte van het project.
+            </div>
+        </t>
+        <t t-else="">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <span class="text-muted small">
+                    De werken van de offerte (leveren en plaatsen) met hun aantallen.
+                </span>
+                <a t-attf-href="/my/werven/#{site.id}/pdf/uitvoeringsplan"
+                   class="btn btn-sm btn-outline-secondary" target="_blank">
+                    <i class="oi me-1" data-icon="picture_as_pdf"/>Uitvoeringsplan (pdf)
+                </a>
+            </div>
+            <div class="table-responsive">
+                <t t-call="tectora_portal.execution_plan_table"/>
             </div>
         </t>
     </template>
