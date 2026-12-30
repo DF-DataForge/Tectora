@@ -1345,6 +1345,42 @@ class TectoraRoofProject(models.Model):
             "upstand_area": round(total_area, 2),
         }
 
+    def _shape_side_measurements(self, points, edge_widths, edge_upstands, scale=None):
+        """Per side [length, width of the roof edge, upstand] in m, as JSON:
+        what the spouwplaat is counted on."""
+        scale = scale or self.scale_m_per_px or DEFAULT_SCALE_M_PER_PX
+        count = len(points)
+        sides = []
+        for index in range(count):
+            ax, ay = points[index]
+            bx, by = points[(index + 1) % count]
+            sides.append([
+                round(math.hypot(bx - ax, by - ay) * scale, 4),
+                max((edge_widths or {}).get(index, 0.0), 0.0),
+                max((edge_upstands or {}).get(index, 0.0), 0.0),
+            ])
+        return {"side_measures": json.dumps(sides)}
+
+    def _tectora_refresh_side_measures(self):
+        """Read the sides of every drawn surface off its roof's drawing (the
+        canvas sync does so for the roof on the drawing)."""
+        for project in self:
+            for section in project.section_ids.filtered("canvas_ref"):
+                source = project
+                if section.roof_id and section.roof_id != project.active_roof_id:
+                    source = section.roof_id
+                try:
+                    shapes = project._parse_canvas_shapes(source.canvas_data or "")
+                except UserError:
+                    continue
+                for shape in shapes:
+                    if shape["id"] == section.canvas_ref and shape["kind"] == "section":
+                        section.write(project._shape_side_measurements(
+                            shape["points"], shape.get("edge_widths"),
+                            shape.get("edge_upstands"), scale=source.scale_m_per_px,
+                        ))
+                        break
+
     def _shape_object_measurements(self, points, object_shapes):
         """Area and perimeter (m², m) of the roof objects (not the seams) on
         a section: those whose middle lies inside it."""
@@ -1405,6 +1441,11 @@ class TectoraRoofProject(models.Model):
                 )
             )
             values.update(self._shape_object_measurements(shape["points"], object_shapes))
+            values.update(
+                self._shape_side_measurements(
+                    shape["points"], shape.get("edge_widths"), shape.get("edge_upstands")
+                )
+            )
             values["name"] = shape["name"] or _("Sectie %s") % index
             existing = sections_by_ref.pop(shape["id"], None)
             if existing:

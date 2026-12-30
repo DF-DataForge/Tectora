@@ -355,6 +355,7 @@ class TectoraRoofProject(models.Model):
             })
         if copies:
             Line.create(copies)
+        section._tectora_recount_cavity_boards()
         self._tectora_mirror_to_order()
         return True
 
@@ -394,5 +395,6 @@ class TectoraRoofProject(models.Model):
             lambda l: l.edge_index > dropped
         ).sorted("edge_index"):
             line.edge_index = line.edge_index - 1
+        section._tectora_recount_cavity_boards()
         self._tectora_mirror_to_order()
         return True

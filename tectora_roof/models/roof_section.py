@@ -40,6 +40,21 @@ def is_membrane(product):
     return bool(product) and "dakbedekking" in (product.name or "").lower()
 
 
+def is_cavity_board(product):
+    """Whether ``product`` is the spouwplaat (Solid John or multiplex, in
+    Hout & plaatmateriaal): counted over the roof edge, per side its length x
+    (the edge's width + its upstand)."""
+    if not product:
+        return False
+    name = (product.name or "").lower()
+    category = (product.categ_id.complete_name or "").lower()
+    return bool(
+        re.search(r"spouwpla(at|nk)", name)
+        and re.search(r"solid john|multiplex", name)
+        and "plaatmateriaal" in category
+    )
+
+
 def insulation_thickness(product):
     """The thickness (m) of an insulation product, from its name ("...
     isolatie type: ... dikte: 10cm ..."), or 0."""
@@ -133,6 +148,13 @@ class TectoraRoofSection(models.Model):
         help="Omtrek van de schoorstenen en koepels op deze sectie: de "
         "kimfixatie loopt er rondom.",
     )
+    side_measures = fields.Text(
+        string="Zijden (JSON)",
+        readonly=True,
+        copy=False,
+        help="Technisch veld: per zijde van de tekening [lengte, breedte "
+        "dakrand, opstand] in m. De spouwplaat wordt hierop geteld.",
+    )
     description = fields.Text(string="Omschrijving")
     product_line_ids = fields.One2many(
         "tectora.roof.section.product", "section_id", string="Producten"
@@ -163,6 +185,37 @@ class TectoraRoofSection(models.Model):
         set on the drawing)."""
         self.ensure_one()
         return round(self.area + self.upstand_area, 2)
+
+    def _tectora_side_measures(self):
+        """The sides as the drawing has them: [(length, width of the roof
+        edge, upstand)] in m, empty when not yet read off the drawing."""
+        self.ensure_one()
+        try:
+            sides = json.loads(self.side_measures or "[]")
+        except (ValueError, TypeError):
+            return []
+        return [tuple(float(value or 0.0) for value in side[:3]) for side in sides
+                if isinstance(side, (list, tuple)) and len(side) >= 3]
+
+    def _tectora_cavity_board_quantity(self, side=0):
+        """The spouwplaat (m²) of side ``side`` (1-based), or of every side
+        with 0: its length x (the width of the roof edge + the upstand).
+        None as long as the sides are not known (or the side is gone)."""
+        self.ensure_one()
+        sides = self._tectora_side_measures()
+        if not sides or side > len(sides):
+            return None
+        chosen = [sides[side - 1]] if side else sides
+        return round(sum(length * (width + upstand) for length, width, upstand in chosen), 2)
+
+    def _tectora_recount_cavity_boards(self):
+        """Count the spouwplaat lines again (a side was cut or merged: its
+        lines were given the side's length)."""
+        lines = self.product_line_ids.filtered(
+            lambda l: l.quantity_mode != "fixed" and l._tectora_counts_as_cavity_board()
+        )
+        if lines:
+            self.env.add_to_compute(lines._fields["quantity"], lines)
 
     def _tectora_insulation_quantity(self):
         """The insulation of this surface (m²): the surface inside the roof
@@ -453,7 +506,8 @@ class TectoraRoofSectionProduct(models.Model):
         "section_id.inner_area", "section_id.upstand_length",
         "section_id.object_area", "section_id.object_perimeter",
         "section_id.inner_perimeter", "section_id.kimfix_object_perimeter",
-        "section_id.upstand_area", "quantity_mode", "quantity_factor",
+        "section_id.upstand_area", "section_id.side_measures",
+        "quantity_mode", "quantity_factor",
         "section_id.product_line_ids.product_id",
         "object_id.area", "object_id.perimeter", "object_id.height", "product_id",
         "project_direct_id.total_area", "project_direct_id.total_perimeter",
@@ -463,12 +517,18 @@ class TectoraRoofSectionProduct(models.Model):
         """Quantity from the measurement, times the line's factor. Per-side
         lines keep the length the drawing gave them; corners, drainage and
         general lines keep what was entered (defaults 4 and 1); a line with a
-        fixed quantity keeps it whatever the drawing does."""
+        fixed quantity keeps it whatever the drawing does. The spouwplaat
+        follows the roof edge: length x (width + upstand) of its side(s)."""
         from .roof_skylux import chimney_area, chimney_cladding  # noqa: PLC0415
         for line in self:
             if line.quantity_mode == "fixed":
                 line.quantity = line.quantity
                 continue
+            if line._tectora_counts_as_cavity_board():
+                board = line.section_id._tectora_cavity_board_quantity(line.edge_index)
+                if board is not None:
+                    line.quantity = line._tectora_factored(board)
+                    continue
             if line.edge_index:
                 line.quantity = line.quantity or 1.0
                 continue
@@ -515,6 +575,17 @@ class TectoraRoofSectionProduct(models.Model):
                 line.quantity = line.quantity or 4.0
             else:
                 line.quantity = line.quantity or 1.0
+
+    def _tectora_counts_as_cavity_board(self):
+        """Whether this line is a spouwplaat (in m²) on a roof surface or its
+        sides: counted over the roof edge instead of the plain measure."""
+        self.ensure_one()
+        return bool(
+            self.section_id
+            and self.coverage in ("surface", "edges")
+            and is_cavity_board(self.product_id)
+            and self._coverage_from_product(self.product_id) == "surface"
+        )
 
     def _tectora_factored(self, measure):
         """``measure`` times this line's factor; a product counted in pieces
@@ -592,6 +663,22 @@ class TectoraRoofSectionProduct(models.Model):
                 and vals.get("quantity_mode", "measure") != "fixed"
             ):
                 vals.pop("quantity", None)
+            # The spouwplaat on a side is measured too (the caller passes
+            # the side's length): length x (width + upstand).
+            elif (
+                vals.get("section_id") and vals.get("edge_index") and vals.get("product_id")
+                and vals.get("coverage", "surface") == "edges"
+                and vals.get("quantity_mode", "measure") != "fixed"
+                and "quantity" in vals
+            ):
+                product = Product.browse(vals["product_id"])
+                if (
+                    is_cavity_board(product)
+                    and self._coverage_from_product(product) == "surface"
+                    and self.env["tectora.roof.section"].browse(vals["section_id"])
+                    ._tectora_cavity_board_quantity(vals["edge_index"]) is not None
+                ):
+                    vals.pop("quantity")
         lines = super().create(vals_list)
         if not self.env.context.get("tectora_sync"):
             lines.project_id._tectora_mirror_to_order()

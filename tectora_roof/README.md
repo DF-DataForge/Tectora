@@ -159,6 +159,11 @@ install on Odoo 17 or earlier without adjustments.
      deksteen / muurkap, muur / gevel).
    * The **dakbedekking** (laid or removed) is measured over the surface and
      up the upstands (per side its length x the upstand set on the drawing).
+   * The **spouwplaat** (Solid John or multiplex, category Hout &
+     plaatmateriaal, in m²) is counted over the roof edge: per side its
+     length x (the width of the roof edge + the upstand), on one side or,
+     on the whole outline, on every side. It follows the drawing; a factor
+     or a fixed number still applies.
    * Surfaces have a **Terrasvloer** tab: the products of the chapter
      Terrasvloer to tick, each with how many go per m² (8 tile supports,
      0.12 for 12 % cutting waste). They land in a segment of their own,

@@ -140,3 +140,77 @@ class TestLineQuantities(TransactionCase):
         self.assertEqual(header.name, "WORST CASE SCENARIO")
         tiles = order.order_line.filtered(lambda l: l.product_id == self.tiles)
         self.assertEqual(tiles.product_uom_qty, 80.0)
+
+
+@tagged("post_install", "-at_install")
+class TestCavityBoard(TransactionCase):
+    """The spouwplaat (Solid John, multiplex) is counted over the roof edge:
+    per side its length x (the edge's width + its upstand)."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.env = cls.env(context=dict(cls.env.context, tracking_disable=True))
+        env = cls.env
+        m2 = env.ref("uom.product_uom_square_meter")
+        Category = env["product.category"]
+        buildup = Category.create({"name": "04. Opbouwwerken plat dak"})
+        wood = Category.create({"name": "Hout & plaatmateriaal", "parent_id": buildup.id})
+        Product = env["product.product"]
+
+        def product(name, categ):
+            return Product.create({
+                "name": name, "type": "service", "uom_id": m2.id,
+                "categ_id": categ.id, "list_price": 50, "sale_ok": True,
+            })
+
+        cls.solid_john = product("Leveren en plaatsen spouwplaat type: Solid John 15mm", wood)
+        cls.multiplex = product("Leveren en plaatsen spouwplaat type: multiplex 15mm", wood)
+        cls.osb = product("Leveren en plaatsen van OSB 18mm", wood)
+        # A roof of 10 x 8 m (0.02 m/px); sides 1 and 2 have a roof edge of
+        # 30 cm wide, side 1 an upstand of 20 cm as well.
+        cls.drawing = {"shapes": [
+            {"id": "s", "kind": "section", "name": "Dak",
+             "points": [[0, 0], [500, 0], [500, 400], [0, 400]],
+             "edgeWidths": {"0": 0.3, "1": 0.3}, "edgeUpstands": {"0": 0.2}},
+        ]}
+        cls.project = env["tectora.roof.project"].create({
+            "name": "Dak", "partner_id": env["res.partner"].create({"name": "Klant"}).id,
+            "scale_m_per_px": 0.02, "canvas_data": json.dumps(cls.drawing),
+        })
+        cls.project.action_sync_from_canvas()
+        cls.section = cls.project.section_ids
+        cls.Line = env["tectora.roof.section.product"]
+
+    def _line(self, product, side, quantity, **values):
+        return self.Line.create(dict({
+            "section_id": self.section.id, "product_id": product.id, "coverage": "edges",
+            "edge_index": side, "quantity": quantity,
+        }, **values))
+
+    def test_side_and_outline(self):
+        # The drawing passes the side's length; the spouwplaat takes
+        # length x (width + upstand).
+        first = self._line(self.solid_john, 1, 10.0)
+        self.assertAlmostEqual(first.quantity, 5.0, places=2, msg="10 m x (0,30 + 0,20)")
+        second = self._line(self.multiplex, 2, 8.0)
+        self.assertAlmostEqual(second.quantity, 2.4, places=2, msg="8 m x 0,30")
+        outline = self.Line.create({
+            "section_id": self.section.id, "product_id": self.solid_john.id, "coverage": "edges",
+        })
+        self.assertAlmostEqual(outline.quantity, 7.4, places=2, msg="every side")
+        # Another product of the category keeps the side's length.
+        self.assertEqual(self._line(self.osb, 1, 10.0).quantity, 10.0)
+        # A factor and a fixed number still apply.
+        self.assertAlmostEqual(
+            self._line(self.multiplex, 1, 11.0, quantity_factor=1.1).quantity, 5.5, places=2)
+        self.assertEqual(
+            self._line(self.solid_john, 2, 3.0, quantity_mode="fixed").quantity, 3.0)
+
+    def test_follows_the_drawing(self):
+        line = self._line(self.solid_john, 1, 10.0)
+        drawing = dict(self.drawing)
+        drawing["shapes"] = [dict(drawing["shapes"][0], edgeUpstands={"0": 0.5})]
+        self.project.canvas_data = json.dumps(drawing)
+        self.project.action_sync_from_canvas()
+        self.assertAlmostEqual(line.quantity, 8.0, places=2, msg="10 m x (0,30 + 0,50)")
