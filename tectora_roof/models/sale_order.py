@@ -1184,16 +1184,23 @@ class SaleOrder(models.Model):
         with hercalculatie is counted in m² or m³ on the bill of materials
         and needed in pieces: ``quantity`` is turned into pieces of the
         product's own unit, with the product's safety margin or ``margin``
-        (in %, a bill of materials line's own). Not rounded yet: the pieces
-        are rounded up once per product, when the lines of the order are
-        added up (_tectora_merge_material_values)."""
+        (in %, a bill of materials line's own). A component without
+        hercalculatie whose unit counts pieces is needed in whole pieces as
+        well. Not rounded yet: the pieces are rounded up once per product,
+        when the lines of the order are added up
+        (_tectora_merge_material_values)."""
         if product.tectora_recalc:
             quantity = product.product_tmpl_id._tectora_recalc_pieces(quantity, margin)
             values = self._tectora_material_values(line, product, quantity, product.uom_id, bom_name)
             # Pieces, to be rounded up on the product's total.
             values[ROUND_PIECES] = True
             return values
-        return self._tectora_material_values(line, product, quantity, uom, bom_name)
+        values = self._tectora_material_values(line, product, quantity, uom, bom_name)
+        # Any other component counted in pieces (screws, corner pieces, a
+        # box): whole ones too, rounded up on the product's total.
+        if product.product_tmpl_id._tectora_counted_in_pieces(uom or product.uom_id):
+            values[ROUND_PIECES] = True
+        return values
 
     def _tectora_exploded_quantity(self, bom, factor, bom_line, line_data):
         """Quantity of one exploded component; ``factor`` is how many times
@@ -1207,7 +1214,8 @@ class SaleOrder(models.Model):
         credit line takes some back) is added up, in the unit of its first
         line (another unit of the same kind is converted). A component with
         hercalculatie is rounded up to whole pieces on the total, not per
-        order line. What adds up to nothing is left out."""
+        order line, and so is every other component counted in pieces. What
+        adds up to nothing is left out."""
         Product = self.env["product.product"]
         Uom = self.env["uom.uom"]
         merged = {}
