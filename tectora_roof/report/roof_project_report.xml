@@ -21,13 +21,16 @@
     </template>
 
     <!-- The meetblad itself, without layout. Expects `roof_doc`. With several
-         roofs, every roof's plan (drawing and measurements) starts a page. -->
+         roofs, every roof's plan (drawing and measurements) starts a page.
+         With `roof_plan_only` (the quotation PDF) only the drawings: no
+         measurements, descriptions or totals. -->
     <template id="report_roof_project_content">
             <div class="page">
-                <h3 class="mb-1">
+                <h3 t-if="roof_plan_only" class="mb-2">Dakplan</h3>
+                <h3 t-else="" class="mb-1">
                     Meetblad <t t-out="roof_doc.code"/> — <t t-out="roof_doc.name"/>
                 </h3>
-                <div class="row small mb-2">
+                <div t-if="not roof_plan_only" class="row small mb-2">
                     <div class="col-7">
                         <strong>Klant:</strong>
                         <t t-out="roof_doc.partner_id.display_name or '-'"/><br/>
@@ -44,18 +47,19 @@
                 <!-- One plan per roof, each from a new page; a project
                      without roofs has its one plan. -->
                 <t t-set="plans" t-value="roof_doc._tectora_roof_plans()"/>
+                <t t-if="roof_plan_only" t-set="plans" t-value="[plan for plan in plans if plan['image']]"/>
                 <t t-foreach="plans" t-as="plan">
                     <div t-att-style="'page-break-before: always;' if not plan_first else None">
                         <h4 t-if="plan['title']" class="mt-2 mb-2" t-out="plan['title']"/>
                         <div t-if="plan['image']" class="text-center mb-2">
                             <img t-att-src="plan['image']"
-                                 style="max-width: 100%; max-height: 115mm;"
+                                 t-att-style="'max-width: 100%; max-height: ' + ('200mm;' if roof_plan_only else '115mm;')"
                                  t-att-alt="plan['title'] or 'Dakmeting'"/>
                         </div>
                         <div t-else="" class="text-muted text-center mb-2">
                             (geen tekening beschikbaar)
                         </div>
-                        <table class="table table-sm small mb-2">
+                        <table t-if="not roof_plan_only" class="table table-sm small mb-2">
                             <thead>
                                 <tr>
                                     <th>Onderdeel</th>
@@ -111,7 +115,7 @@
                         </table>
                         <!-- What the drawing's side panel says about the
                              surfaces, sides and dakobjecten of this plan. -->
-                        <t t-if="plan['descriptions']">
+                        <t t-if="plan['descriptions'] and not roof_plan_only">
                             <h6 class="mt-3 mb-1">Beschrijvingen</h6>
                             <table class="table table-sm small mb-2">
                                 <thead>
@@ -132,12 +136,12 @@
                         </t>
                     </div>
                 </t>
-                <div t-if="len(plans) &gt; 1" class="text-end">
+                <div t-if="len(plans) &gt; 1 and not roof_plan_only" class="text-end">
                     <strong>Totaal alle daken:</strong>
                     <t t-out="'%.2f m²' % roof_doc.total_area"/> —
                     <t t-out="'%.2f m omtrek' % roof_doc.total_perimeter"/>
                 </div>
-                <div class="text-end">
+                <div t-if="not roof_plan_only" class="text-end">
                     <strong>Geschat totaal (excl. btw):</strong>
                     <span t-out="roof_doc.estimated_total"
                           t-options="{'widget': 'monetary', 'display_currency': roof_doc.currency_id}"/>
@@ -154,7 +158,8 @@
         </t>
     </template>
 
-    <!-- The quotation PDF: Odoo's standard document, followed by the meetblad
+    <!-- The quotation PDF: Odoo's standard document, followed by the roof
+         plan (the drawings only, not the meetblad's details)
          when the order includes the roof plan ("Dakplan toevoegen"). Since
          Odoo 19 the per-document loop lives in sale.report_saleorder_raw. -->
     <template id="report_saleorder_inherit_tectora" inherit_id="sale.report_saleorder_raw">
@@ -167,6 +172,7 @@
         <t t-call="sale.report_saleorder_document"/>
         <t t-if="doc.roof_project_id and doc.tectora_include_roof_plan">
             <t t-set="roof_doc" t-value="doc.roof_project_id"/>
+            <t t-set="roof_plan_only" t-value="True"/>
             <t t-call="tectora_roof.report_roof_project_page"/>
         </t>
     </template>

@@ -39,12 +39,15 @@ from an empty list of standard parts.
   and also in the material list's own purchase status ("Inkoopstatus") and
   purchase order, so the two never contradict each other.
     """,
-    "version": "20.0.1.14.1",
+    "version": "20.0.1.15.0",
     "category": "Project",
     "license": "Other proprietary",
     "author": "Data Forge",
     "website": "https://www.data-forge.be",
-    "depends": ["tectora_project_tasks", "tectora_purchase", "purchase_stock", "project_purchase"],
+    "depends": [
+        "tectora_project_tasks", "tectora_purchase", "tectora_roof_stock",
+        "purchase_stock", "project_purchase",
+    ],
     "data": [
         "security/ir.access.csv",
         "views/order_list_template_views.xml",
@@ -55,6 +58,8 @@ from an empty list of standard parts.
         "views/roof_material_views.xml",
         "views/order_product_overview_views.xml",
         "wizard/order_list_import_views.xml",
+        "wizard/order_product_add_views.xml",
+        "views/logistics_views.xml",
         "views/menus.xml",
     ],
     "assets": {

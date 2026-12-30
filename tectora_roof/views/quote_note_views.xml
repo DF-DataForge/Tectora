@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- The blocks of the general notes (Algemene nota's), kept centrally:
+         picked per block on the Offerte tab of a roof project. -->
+    <record id="view_tectora_quote_note_list" model="ir.ui.view">
+        <field name="name">tectora.quote.note.list</field>
+        <field name="model">tectora.quote.note</field>
+        <field name="arch" type="xml">
+            <list string="Algemene nota's">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="body"/>
+                <field name="is_default"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tectora_quote_note_form" model="ir.ui.view">
+        <field name="name">tectora.quote.note.form</field>
+        <field name="model">tectora.quote.note</field>
+        <field name="arch" type="xml">
+            <form string="Algemene nota">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="is_default"/>
+                        <field name="active" widget="boolean_toggle"/>
+                    </group>
+                    <group string="Tekst">
+                        <field name="body" nolabel="1" colspan="2"
+                               placeholder="De tekst van dit blok, zoals hij op de offerte komt…"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_tectora_quote_note" model="ir.actions.act_window">
+        <field name="name">Algemene nota's</field>
+        <field name="res_model">tectora.quote.note</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Maak een blok voor de algemene nota's</p>
+            <p>Elk blok is een stuk tekst voor het laatste segment van de offerte:
+                prijsafspraken, uitvoering, betalingsvoorwaarden, garantie. Op de Offerte-tab
+                van een dakproject kies je de blokken, pas je ze aan voor die offerte of voeg je
+                een eigen blok toe. Een blok met "Standaard" staat op elk nieuw dakproject.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_tectora_quote_note"
+              name="Algemene nota's"
+              parent="sale.menu_sale_config"
+              action="action_tectora_quote_note"
+              groups="sales_team.group_sale_manager"
+              sequence="61"/>
+
+</odoo>

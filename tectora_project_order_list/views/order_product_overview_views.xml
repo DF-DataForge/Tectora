@@ -12,10 +12,17 @@
                   action="action_open_product" type="object"
                   decoration-muted="purchase_state == 'received'">
                 <header>
+                    <button name="action_add_products" type="object"
+                            string="Product toevoegen" icon="add" display="always"
+                            help="Voegt producten met hun hoeveelheid toe aan de bestellijst van het project, bovenop wat de stuklijsten geven."/>
                     <button name="action_create_purchase_orders" type="object"
                             string="Inkooporders aanmaken" class="btn-primary"
                             groups="purchase.group_purchase_user"
                             help="Maakt per leverancier een inkooporder voor wat van de geselecteerde producten nog te bestellen is."/>
+                    <button name="action_deliver_from_warehouse" type="object"
+                            string="Leveren vanuit magazijn" icon="local_shipping"
+                            groups="stock.group_stock_user"
+                            help="De geselecteerde producten komen rechtstreeks uit de voorraad van het magazijn: ze gaan op een uitgaande levering naar de werf en worden niet besteld."/>
                 </header>
                 <field name="roof_project_id" optional="hide"/>
                 <!-- Hidden by default: the list opens grouped per vendor,
@@ -31,7 +38,23 @@
                        decoration-warning="purchase_state == 'ordered'"
                        decoration-success="purchase_state == 'received'"/>
                 <field name="free_qty" optional="show"/>
+                <!-- How it reaches the site, and where it stands. -->
+                <field name="supply_flow" widget="badge"
+                       decoration-danger="supply_flow == 'undecided'"
+                       decoration-info="supply_flow == 'site'"
+                       decoration-warning="supply_flow == 'warehouse'"
+                       decoration-success="supply_flow == 'stock'"/>
                 <field name="purchase_order_ids" widget="many2many_tags" optional="show"/>
+                <field name="received_qty" optional="show"/>
+                <field name="site_qty" optional="show"/>
+                <field name="site_done_qty" optional="show"/>
+                <field name="site_picking_ids" widget="many2many_tags" optional="show"/>
+                <field name="logistics_state" widget="badge"
+                       decoration-danger="logistics_state in ('to_decide', 'to_forward', 'to_prepare')"
+                       decoration-info="logistics_state == 'rfq'"
+                       decoration-warning="logistics_state == 'ordered'"
+                       decoration-primary="logistics_state == 'prepared'"
+                       decoration-success="logistics_state == 'delivered'"/>
                 <field name="line_count" optional="hide"/>
                 <button name="action_open_material_lines" type="object" icon="view_list"
                         title="Materiaallijnen van dit product: leverancier, route of hoeveelheid aanpassen"/>
@@ -51,9 +74,20 @@
                 <filter name="in_order" string="In bestelling" domain="[('purchase_state', 'in', ('rfq', 'ordered'))]"/>
                 <filter name="arranged" string="Ontvangen of uit voorraad" domain="[('purchase_state', 'in', ('received', 'stock'))]"/>
                 <separator/>
+                <filter name="flow_site" string="Rechtstreeks op de werf" domain="[('supply_flow', '=', 'site')]"/>
+                <filter name="flow_warehouse" string="Besteld via magazijn" domain="[('supply_flow', '=', 'warehouse')]"/>
+                <filter name="flow_stock" string="Uit het magazijn" domain="[('supply_flow', '=', 'stock')]"/>
+                <filter name="flow_undecided" string="Nog te bepalen" domain="[('supply_flow', '=', 'undecided')]"/>
+                <separator/>
+                <filter name="to_do_warehouse" string="Actie magazijn: klaarzetten of doorleveren"
+                        domain="[('logistics_state', 'in', ('to_forward', 'to_prepare'))]"/>
+                <filter name="not_delivered" string="Nog niet op de werf"
+                        domain="[('logistics_state', '!=', 'delivered')]"/>
+                <separator/>
                 <filter name="no_vendor" string="Zonder leverancier" domain="[('vendor_id', '=', False)]"/>
                 <group>
                     <filter name="group_vendor" string="Leverancier" context="{'group_by': 'vendor_id'}"/>
+                    <filter name="group_flow" string="Aanlevering" context="{'group_by': 'supply_flow'}"/>
                     <filter name="group_state" string="Status" context="{'group_by': 'purchase_state'}"/>
                     <filter name="group_project" string="Dakproject" context="{'group_by': 'roof_project_id'}"/>
                 </group>
@@ -70,6 +104,17 @@
         <field name="group_ids" eval="[(4, ref('purchase.group_purchase_user'))]"/>
         <field name="state">code</field>
         <field name="code">action = records.action_order_at_other_vendor()</field>
+    </record>
+
+    <!-- "Acties" of the list: the selected products from the warehouse stock. -->
+    <record id="action_server_tectora_order_product_from_warehouse" model="ir.actions.server">
+        <field name="name">Leveren vanuit magazijn</field>
+        <field name="model_id" ref="model_tectora_order_product_overview"/>
+        <field name="binding_model_id" ref="model_tectora_order_product_overview"/>
+        <field name="binding_view_types">list</field>
+        <field name="group_ids" eval="[(4, ref('stock.group_stock_user'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = records.action_deliver_from_warehouse()</field>
     </record>
 
 </odoo>

@@ -437,7 +437,13 @@ class TectoraSaleBomLine(models.Model):
                 line.pieces = template._tectora_recalculate(line.total_quantity, line.extra_margin)
                 line.pieces_uom_id = line.product_id.uom_id
             else:
-                line.pieces = line.total_quantity * (1.0 + (line.extra_margin or 0.0) / 100.0)
+                pieces = line.total_quantity * (1.0 + (line.extra_margin or 0.0) / 100.0)
+                # A component counted in pieces is needed in whole ones.
+                if template and template._tectora_counted_in_pieces(
+                    line.product_uom_id or line.product_id.uom_id
+                ):
+                    pieces = template._tectora_round_pieces(pieces)
+                line.pieces = pieces
                 line.pieces_uom_id = line.product_uom_id
 
     @api.depends("product_id")

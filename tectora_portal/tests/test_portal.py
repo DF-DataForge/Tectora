@@ -389,6 +389,31 @@ class TestHoursLogging(TectoraPortalCase):
             Timer._log_manual(self.project, self.mate,
                               fields.Date.today() + timedelta(days=2), 3)
 
+    def test_execution_plan(self):
+        """The uitvoeringsplan: the works of the quotation with their
+        quantities, without the general notes and empty chapters."""
+        from odoo import Command
+        product = self.env["product.product"].create({
+            "name": "Leveren en plaatsen EPDM", "type": "service", "list_price": 40,
+        })
+        order = self.env["sale.order"].with_context(tectora_sync=True).create({
+            "partner_id": self.customer.id,
+            "roof_project_id": self.project.id,
+            "order_line": [
+                Command.create({"display_type": "line_section", "name": "Opbouwwerken", "sequence": 1}),
+                Command.create({"product_id": product.id, "product_uom_qty": 42.5, "sequence": 2}),
+                Command.create({"display_type": "line_section", "name": "Leeg hoofdstuk", "sequence": 3}),
+                Command.create({"display_type": "line_note", "name": "30% voorschot",
+                                "tectora_segment": "notes", "sequence": 4}),
+            ],
+        })
+        self.project.invalidate_recordset()
+        self.assertEqual(self.project.sale_order_id, order)
+        rows = self.project._tectora_execution_plan()
+        self.assertEqual([row["type"] for row in rows], ["section", "line"])
+        self.assertEqual((rows[0]["name"], rows[1]["quantity"]), ("Opbouwwerken", 42.5))
+        self.assertTrue(self.leader._tectora_portal_segments()["execution"])
+
     def test_segments(self):
         self.leader.tectora_portal_show_materials = False
         segments = self.leader._tectora_portal_segments()

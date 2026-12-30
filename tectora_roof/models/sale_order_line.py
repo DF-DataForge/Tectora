@@ -158,6 +158,16 @@ class SaleOrderLine(models.Model):
             and line.order_id.state in ("draft", "sent")
         )
 
+    def _compute_tax_ids(self):
+        """An order with one tax for all its lines (Btw-tarief voor alle
+        regels): a product put on it afterwards takes that tax too, instead
+        of the tax of the product."""
+        super()._compute_tax_ids()
+        for line in self:
+            tax = line.order_id.tectora_tax_id
+            if tax and not line.display_type and line.product_id:
+                line.tax_ids = tax
+
     @api.model_create_multi
     def create(self, vals_list):
         lines = super().create(vals_list)

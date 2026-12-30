@@ -144,8 +144,8 @@ class SaleOrder(models.Model):
         check_company=True,
         help="Eén btw-tarief voor de hele offerte, bv. 6% bij renovatie van een "
         "woning ouder dan 10 jaar. Kies het tarief en klik op 'Toepassen op "
-        "alle regels': elke productregel krijgt dan dit tarief. Regels die "
-        "nadien bijkomen, houden de btw van hun product tot u opnieuw toepast.",
+        "alle regels': elke productregel krijgt dan dit tarief. Een product dat "
+        "nadien bijkomt, krijgt het tarief vanzelf.",
     )
     tectora_follow_measurement = fields.Boolean(
         string="Offerte volgt de meting",
@@ -946,8 +946,10 @@ class SaleOrder(models.Model):
 
     # ------------------------------------------------------------------- btw
     def action_apply_tectora_tax(self):
-        """Put the chosen tax on every product line. Deliberately a button,
-        not an automatism: the user decides when the whole order switches."""
+        """Put the chosen tax on every product line. Deliberately a button
+        for the lines already there: the user decides when the whole order
+        switches. A product added afterwards takes the tax by itself (see
+        sale.order.line._compute_tax_ids)."""
         for order in self:
             lines = order.order_line.filtered(lambda line: not line.display_type)
             if not lines:
@@ -1182,16 +1184,23 @@ class SaleOrder(models.Model):
         with hercalculatie is counted in m² or m³ on the bill of materials
         and needed in pieces: ``quantity`` is turned into pieces of the
         product's own unit, with the product's safety margin or ``margin``
-        (in %, a bill of materials line's own). Not rounded yet: the pieces
-        are rounded up once per product, when the lines of the order are
-        added up (_tectora_merge_material_values)."""
+        (in %, a bill of materials line's own). A component without
+        hercalculatie whose unit counts pieces is needed in whole pieces as
+        well. Not rounded yet: the pieces are rounded up once per product,
+        when the lines of the order are added up
+        (_tectora_merge_material_values)."""
         if product.tectora_recalc:
             quantity = product.product_tmpl_id._tectora_recalc_pieces(quantity, margin)
             values = self._tectora_material_values(line, product, quantity, product.uom_id, bom_name)
             # Pieces, to be rounded up on the product's total.
             values[ROUND_PIECES] = True
             return values
-        return self._tectora_material_values(line, product, quantity, uom, bom_name)
+        values = self._tectora_material_values(line, product, quantity, uom, bom_name)
+        # Any other component counted in pieces (screws, corner pieces, a
+        # box): whole ones too, rounded up on the product's total.
+        if product.product_tmpl_id._tectora_counted_in_pieces(uom or product.uom_id):
+            values[ROUND_PIECES] = True
+        return values
 
     def _tectora_exploded_quantity(self, bom, factor, bom_line, line_data):
         """Quantity of one exploded component; ``factor`` is how many times
@@ -1205,7 +1214,8 @@ class SaleOrder(models.Model):
         credit line takes some back) is added up, in the unit of its first
         line (another unit of the same kind is converted). A component with
         hercalculatie is rounded up to whole pieces on the total, not per
-        order line. What adds up to nothing is left out."""
+        order line, and so is every other component counted in pieces. What
+        adds up to nothing is left out."""
         Product = self.env["product.product"]
         Uom = self.env["uom.uom"]
         merged = {}

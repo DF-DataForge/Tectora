@@ -5,3 +5,5 @@ access_tectora_project_order_line_user,tectora.project.order.line user,tectora.p
 access_tectora_project_order_product_user,tectora.project.order.product user,tectora.project.order.product,project.group_project_user,crud,
 access_tectora_order_list_import_manager,tectora.order.list.import manager,tectora.order.list.import,project.group_project_manager,crud,
 access_tectora_order_product_overview_user,tectora.order.product.overview user,tectora.order.product.overview,project.group_project_user,r,
+access_tectora_order_product_add_user,tectora.order.product.add user,tectora.order.product.add,project.group_project_user,crud,
+access_tectora_order_product_add_line_user,tectora.order.product.add.line user,tectora.order.product.add.line,project.group_project_user,crud,

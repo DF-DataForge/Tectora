@@ -27,3 +27,7 @@ access_tectora_partner_title_manager,tectora.partner.title manager,tectora.partn
 access_tectora_partner_title_sale_manager,tectora.partner.title sale manager,tectora.partner.title,sales_team.group_sale_manager,crud,
 access_tectora_skylux_price_user,tectora.skylux.price user,tectora.skylux.price,base.group_user,r,
 access_tectora_skylux_price_sales,tectora.skylux.price sales,tectora.skylux.price,sales_team.group_sale_salesman,crud,
+access_tectora_quote_note_user,tectora.quote.note user,tectora.quote.note,base.group_user,r,
+access_tectora_quote_note_manager,tectora.quote.note manager,tectora.quote.note,sales_team.group_sale_manager,crud,
+access_tectora_roof_project_note_user,tectora.roof.project.note user,tectora.roof.project.note,base.group_user,r,
+access_tectora_roof_project_note_sales,tectora.roof.project.note sales,tectora.roof.project.note,sales_team.group_sale_salesman,crud,

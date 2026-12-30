@@ -117,7 +117,7 @@ class ProjectProject(models.Model):
             "res_model": "tectora.order.product.overview",
             "views": [(False, "list")],
             "domain": [("roof_project_id", "=", roof.id)],
-            "context": {"search_default_group_vendor": 1},
+            "context": {"search_default_group_vendor": 1, "default_roof_project_id": roof.id},
         }
 
     # ------------------------------------------------------------------ boards

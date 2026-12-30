@@ -210,6 +210,29 @@ class ProductTemplate(models.Model):
         return self._tectora_round_pieces(self._tectora_recalc_pieces(quantity, margin))
 
     @api.model
+    def _tectora_counted_in_pieces(self, uom):
+        """Whether ``uom`` counts pieces (Stuks, or a unit derived from it:
+        a dozen, a box of 20) rather than a measure (m, m², kg, l, hours):
+        a bill of materials then needs whole ones."""
+        unit = self.env.ref("uom.product_uom_unit", raise_if_not_found=False)
+        if not uom or not unit:
+            return False
+        root, seen = uom, set()
+        while (
+            "relative_uom_id" in root._fields
+            and root.relative_uom_id
+            and root.id not in seen
+        ):
+            seen.add(root.id)
+            root = root.relative_uom_id
+        if uom == unit or root == unit:
+            return True
+        return bool(
+            "category_id" in uom._fields and uom.category_id
+            and uom.category_id == unit.category_id
+        )
+
+    @api.model
     def _tectora_round_pieces(self, pieces):
         """Up to whole pieces, without 20.000000001 becoming 21."""
         return float(math.ceil(round(pieces, 6)))

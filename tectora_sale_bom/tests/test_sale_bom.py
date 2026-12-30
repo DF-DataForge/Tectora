@@ -105,6 +105,15 @@ class TestSaleBom(TransactionCase):
         self.assertFalse(self.env["tectora.sale.bom"].search([("sale_line_id", "=", self.line.id)]))
         self.assertFalse(self.line.tectora_has_sale_bom)
 
+    def test_pieces_are_rounded_up(self):
+        """A component counted in pieces is needed in whole ones, also
+        without hercalculatie; a measure (m²) stays as it is."""
+        self.line.product_uom_qty = 7.0
+        self.order.action_confirm()
+        materials = self.materials()
+        self.assertAlmostEqual(materials[self.epdm], 7.7)
+        self.assertEqual(materials[self.glue], 2.0, "1,4 stuks → 2")
+
     def test_custom_bom_replaces_product_bom_in_material_list(self):
         custom = self.make_custom()
         self.assertTrue(self.line.tectora_has_sale_bom)

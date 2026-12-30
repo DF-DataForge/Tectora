@@ -26,6 +26,64 @@ class TectoraRoofProject(models.Model):
     )
     execution_report_count = fields.Integer(compute="_compute_portal_totals")
 
+    def _tectora_site_photos(self):
+        """The photos of the site (Werf tab), for the execution plan:
+        [(field, label)] of the ones that are filled in."""
+        self.ensure_one()
+        return [
+            (name, self._fields[name].string)
+            for name in ("site_photo_top", "site_photo_facade", "site_photo_transport")
+            if self[name]
+        ]
+
+    def _tectora_execution_plan(self):
+        """The execution plan (uitvoeringsplan) for the crew: the quotation
+        as it was made -- its chapters and the works to supply and place,
+        with their quantities -- without prices. The general notes (price
+        and payment agreements), down payments and conditional items left at
+        0 stay out. Rows: {"type": "section" | "subsection" | "line" |
+        "note", "name", "detail", "quantity", "uom"}."""
+        self.ensure_one()
+        order = self.sale_order_id
+        rows = []
+        for line in order.order_line.sorted(lambda l: (l.sequence, l.id)):
+            if line.display_type in ("line_section", "line_subsection"):
+                rows.append({
+                    "type": "section" if line.display_type == "line_section" else "subsection",
+                    "name": line.name or "", "detail": "", "quantity": 0.0, "uom": "",
+                })
+            elif line.display_type == "line_note":
+                if line.tectora_segment != "notes" and (line.name or "").strip():
+                    rows.append({"type": "note", "name": line.name, "detail": "",
+                                 "quantity": 0.0, "uom": ""})
+            elif line.product_id and not line.is_downpayment and line.product_uom_qty:
+                # The line's own text first (it may have been reworded on the
+                # quotation), the rest of it as detail.
+                text = (line.name or line.product_id.display_name or "").strip()
+                name, _sep, detail = text.partition("\n")
+                rows.append({
+                    "type": "line", "name": name, "detail": detail.strip(),
+                    "quantity": line.product_uom_qty,
+                    "uom": line.product_uom_id.name or "",
+                })
+        # A chapter without works under it says nothing to the crew.
+        result = []
+        for index, row in enumerate(rows):
+            if row["type"] in ("section", "subsection"):
+                following = rows[index + 1:]
+                stop = ("section",) if row["type"] == "section" else ("section", "subsection")
+                has_work = False
+                for other in following:
+                    if other["type"] in stop:
+                        break
+                    if other["type"] == "line":
+                        has_work = True
+                        break
+                if not has_work:
+                    continue
+            result.append(row)
+        return result
+
     @api.depends("timer_ids.state")
     def _compute_running_timer_id(self):
         for project in self:

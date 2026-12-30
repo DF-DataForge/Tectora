@@ -440,6 +440,105 @@ class TestOrderList(TransactionCase):
         row = Overview.search([("roof_project_id", "=", roof.id)])
         self.assertEqual((row.vendor_id, row.purchase_state), (self.other_supplier, "rfq"))
 
+    def test_products_straight_from_the_warehouse(self):
+        """"Leveren vanuit magazijn" on the selected products: an outgoing
+        delivery to the site, and the products are no longer to order."""
+        project = self._project()
+        roof = self.env["tectora.roof.project"].create({"name": "Werf", "project_id": project.id})
+        screws = self.env["product.product"].create({
+            "name": "Schroeven", "is_storable": True,
+            "seller_ids": [(0, 0, {"partner_id": self.supplier.id, "price": 1})],
+        })
+        self.env["stock.quant"]._update_available_quantity(
+            screws, self.env.ref("stock.stock_location_stock"), 10
+        )
+        material = self.env["tectora.roof.material"].create({
+            "project_id": roof.id, "product_id": screws.id, "quantity": 4,
+        })
+        self.env.flush_all()
+        Overview = self.env["tectora.order.product.overview"]
+        row = Overview.search([("roof_project_id", "=", roof.id)])
+        self.assertEqual((row.supply_flow, row.logistics_state), ("undecided", "to_decide"))
+        action = row.action_deliver_from_warehouse()
+        picking = self.env["stock.picking"].browse(action["res_id"])
+        self.assertEqual(picking.picking_type_code, "outgoing")
+        self.assertEqual(picking.tectora_roof_project_id, roof)
+        move = material.tectora_stock_move_id
+        self.assertEqual((move.picking_id, move.product_uom_qty), (picking, 4))
+        self.assertEqual(move.state, "assigned", "the stock is reserved")
+        self.assertEqual((material.purchase_state, material.supply_flow), ("stock", "stock"))
+        self.assertFalse(material._lines_to_order(), "not ordered any more")
+        self.env.flush_all()
+        Overview.invalidate_model()
+        row = Overview.search([("roof_project_id", "=", roof.id)])
+        self.assertEqual(
+            (row.supply_flow, row.site_qty, row.logistics_state), ("stock", 4.0, "prepared")
+        )
+        with self.assertRaises(UserError, msg="already on a delivery"):
+            row.action_deliver_from_warehouse()
+
+    def test_warehouse_order_is_received_then_forwarded(self):
+        """An order delivered to the warehouse: its delivery to the site can
+        be prepared when ordering, and waits for the receipt."""
+        project = self._project()
+        roof = self.env["tectora.roof.project"].create({"name": "Werf", "project_id": project.id})
+        membrane = self.env["product.product"].create({
+            "name": "Membraan", "is_storable": True, "purchase_ok": True,
+        })
+        order = self.env["purchase.order"].create({
+            "partner_id": self.supplier.id, "project_id": project.id,
+            "order_line": [(0, 0, {"product_id": membrane.id, "product_qty": 6})],
+        })
+        self.assertEqual(order.tectora_delivery_flow, "warehouse")
+        self.assertFalse(order.tectora_to_forward, "not ordered yet")
+        with self.assertRaises(UserError):
+            order.action_tectora_deliver_to_site()
+        order.button_confirm()
+        order.invalidate_recordset()
+        self.assertTrue(order.tectora_to_forward, "ordered: the delivery can be prepared")
+        action = order.action_tectora_deliver_to_site()
+        waiting = self.env["stock.picking"].browse(action["res_id"]).move_ids
+        self.assertEqual(waiting.product_uom_qty, 6)
+        self.assertNotEqual(waiting.state, "assigned", "waits for the receipt")
+        order.picking_ids.button_validate()
+        order.invalidate_recordset()
+        self.assertEqual(order.order_line.qty_received, 6)
+        self.assertFalse(order.tectora_to_forward, "already on its delivery")
+        waiting._action_assign()
+        picking = self.env["stock.picking"].browse(action["res_id"])
+        move = picking.move_ids
+        self.assertEqual(picking.picking_type_code, "outgoing")
+        self.assertEqual(picking.tectora_roof_project_id, roof)
+        self.assertEqual(
+            (move.tectora_purchase_line_id, move.product_uom_qty, move.state),
+            (order.order_line, 6, "assigned"),
+        )
+        with self.assertRaises(UserError, msg="nothing left to put on a delivery"):
+            order.action_tectora_deliver_to_site()
+        order.invalidate_recordset()
+        self.assertFalse(order.tectora_to_forward, "everything received is on its way")
+        self.assertEqual(order.tectora_site_picking_ids, picking)
+
+    def test_add_products_to_the_order_list(self):
+        """"Product toevoegen": the products are extra material lines and
+        stand on the order list per product."""
+        project = self._project()
+        roof = self.env["tectora.roof.project"].create({"name": "Werf", "project_id": project.id})
+        action = project.action_tectora_open_order_products()
+        Overview = self.env[action["res_model"]].with_context(**action["context"])
+        add = Overview.action_add_products()
+        self.assertEqual(add["context"]["default_roof_project_id"], roof.id)
+        wizard = self.env[add["res_model"]].with_context(**add["context"]).create({
+            "line_ids": [(0, 0, {"product_id": self.product.id, "quantity": 7})],
+        })
+        wizard.action_add()
+        material = roof.material_line_ids
+        self.assertEqual((material.product_id, material.quantity, material.is_extra),
+                         (self.product, 7, True))
+        self.env.flush_all()
+        row = Overview.search(action["domain"])
+        self.assertEqual((row.product_id, row.quantity), (self.product, 7.0))
+
     def test_copy_does_not_build_a_second_list(self):
         project = self._project()
         copy = project.copy()
