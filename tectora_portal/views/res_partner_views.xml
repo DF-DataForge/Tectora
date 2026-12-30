@@ -47,6 +47,7 @@
                             <field name="tectora_portal_show_execution" widget="boolean_toggle"/>
                             <field name="tectora_portal_show_report" widget="boolean_toggle"/>
                             <field name="tectora_portal_show_hours" widget="boolean_toggle"/>
+                            <field name="tectora_portal_show_workday" widget="boolean_toggle"/>
                         </group>
                     </group>
                     <div class="text-muted small">

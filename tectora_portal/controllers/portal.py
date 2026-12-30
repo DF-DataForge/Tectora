@@ -115,6 +115,88 @@ class TectoraEmployeePortal(CustomerPortal):
             return "tectora.roof.project", domain, "sudo"
         return super()._prepare_portal_counter_values(counter)
 
+    # --------------------------------------------------------------- workday
+    def _tectora_workday_values(self, worker, site=None):
+        """The block "Mijn werkdag": the state of the day, the taps that make
+        sense now, the sites to leave for and today's timeline."""
+        Workday = request.env["tectora.portal.workday"].sudo()
+        Project = request.env["tectora.roof.project"].sudo()
+        day = Workday._tectora_open_day(worker)
+        allowed = Workday._tectora_allowed_events(day)
+        labels = dict(Workday.log_ids._fields["event"]._description_selection(request.env))
+        sites = Project
+        if "depart_site" in allowed:
+            now = fields.Datetime.now()
+            day_start, day_end = Project._tectora_portal_day_bounds(now)
+            domain = self._tectora_sites_domain(worker)
+            # Today's sites first; the others stay available.
+            today = Project.search(Domain.AND([domain, [("planning_ids", "any", [
+                ("start_datetime", "<", day_end), ("end_datetime", ">", day_start),
+            ])]]), limit=30)
+            sites = today | Project.search(domain, limit=60)
+            if site:
+                sites = site | sites
+        last_day = day or Workday.search(
+            [("partner_id", "=", worker.id)], order="start_datetime desc, id desc", limit=1
+        )
+        if last_day and not day and last_day.date != Workday._tectora_local_date(
+            fields.Datetime.now()
+        ):
+            last_day = Workday
+        return {
+            "workday": day,
+            "workday_shown": last_day,
+            "workday_events": [(event, labels[event]) for event in allowed],
+            "workday_sites": sites,
+            "workday_site": site,
+        }
+
+    @http.route(["/my/werkdag/log"], type="http", auth="user", methods=["POST"], website=True)
+    def portal_workday_log(self, event=None, project_id=None, **post):
+        worker = self._tectora_worker()
+        if not worker:
+            return self._tectora_no_worker()
+        back = post.get("redirect") or "/my/werven"
+        if not back.startswith("/my/"):
+            back = "/my/werven"
+
+        def redirect(**params):
+            separator = "&" if "?" in back else "?"
+            return request.redirect(back + separator + urlencode(params))
+
+        if not worker._tectora_portal_segments().get("workday"):
+            return redirect(error=_("Dit onderdeel staat niet open op jouw portaal."))
+        project = request.env["tectora.roof.project"].sudo()
+        if event == "depart_site" and project_id:
+            try:
+                project = self._tectora_site_for(worker, int(project_id))
+            except (ValueError, NotFound):
+                return redirect(error=_("Deze werf staat niet op jouw portaal."))
+
+        def number(name):
+            try:
+                return float(post.get(name) or "")
+            except ValueError:
+                return None
+
+        latitude, longitude = number("latitude"), number("longitude")
+        if latitude is None or longitude is None or not (
+            -90 <= latitude <= 90 and -180 <= longitude <= 180
+        ):
+            latitude = longitude = None
+        try:
+            log = request.env["tectora.portal.workday"].sudo()._tectora_log(
+                worker, event, project=project, latitude=latitude, longitude=longitude,
+                accuracy=number("accuracy"),
+            )
+        except (UserError, ValidationError) as error:
+            return redirect(error=str(error))
+        label = dict(log._fields["event"]._description_selection(request.env))[log.event]
+        message = _("%s gelogd.", label)
+        if latitude is None:
+            message += " " + _("Zonder locatie: het toestel gaf er geen.")
+        return redirect(message=message)
+
     # ------------------------------------------------------------------ list
     @http.route(
         ["/my/werven", "/my/werven/page/<int:page>"],
@@ -213,7 +295,12 @@ class TectoraEmployeePortal(CustomerPortal):
             "searchbar_inputs": searchbar_inputs,
             "search_in": search_in,
             "search": search,
+            "segments": worker._tectora_portal_segments(),
+            "message": kw.get("message"),
+            "error": kw.get("error"),
+            "workday_redirect": "/my/werven",
         })
+        values.update(self._tectora_workday_values(worker))
         return request.render("tectora_portal.portal_my_sites", values)
 
     # ---------------------------------------------------------------- detail
@@ -294,7 +381,9 @@ class TectoraEmployeePortal(CustomerPortal):
             "prev_record": prev_record,
             "next_record": next_record,
             "pdf_reports": PDF_REPORTS,
+            "workday_redirect": "/my/werven/%d" % project.id,
         })
+        values.update(self._tectora_workday_values(worker, site=project))
         return values
 
     @http.route(["/my/werven/<int:project_id>"], type="http", auth="user", website=True)

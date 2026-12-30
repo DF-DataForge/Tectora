@@ -29,6 +29,54 @@ werf opent op vier tabs:
 | **Plan** | het **dakplan** (tekening, kerncijfers, daksecties en dakobjecten) en de **werkdagen** met de ingeplande medewerkers |
 | **Uitvoeringsverslag** | de dagverslagen van de ploeg (uitgevoerde werken, materialen, opmerkingen, foto's) met een formulier voor een nieuw verslag, en de uren op de werf |
 
+## Mijn werkdag (logs met tijdstip en gps)
+
+Bovenaan *Mijn werven* en op elke werf staat het blok **Mijn werkdag**. Elke
+knop legt een log vast met het tijdstip en, als het toestel ze geeft, de
+gps-locatie (met nauwkeurigheid). Het portaal toont alleen de knoppen die in
+de huidige status logisch zijn:
+
+| Status | Knoppen |
+|---|---|
+| Niet gestart | Start werkdag |
+| Werkdag gestart (vertrekpunt of magazijn) | Vertrek naar werf · Start pauze · Einde werkdag |
+| Onderweg naar werf | Aankomst werf |
+| Op de werf | Start pauze · Vertrek werf · Vertrek naar magazijn |
+| Werf verlaten | Vertrek naar werf · Vertrek naar magazijn · Start pauze · Einde werkdag |
+| Onderweg naar magazijn | Aankomst magazijn |
+| Pauze | Stop pauze (terug naar de status van voor de pauze) |
+
+* Bij **Vertrek naar werf** kiest de medewerker de werf: die van vandaag
+  staan bovenaan, op een werfpagina staat die werf voorgeselecteerd.
+* Onder de knoppen staat de **tijdlijn** van de dag.
+* De logs zijn **per persoon** en staan los van de urenregistratie: ze boeken
+  geen uren.
+* Weigert het toestel de locatie (of duurt het langer dan enkele seconden),
+  dan wordt de log zonder locatie vastgelegd.
+* Een dag die niemand afsluit, wordt na 16 uur automatisch gesloten op het
+  tijdstip van de laatste log (*Automatisch afgesloten*).
+* Per contact aan of uit te zetten: vinkje **Werkdag-logs** (Werven & portaal).
+
+Backoffice: *Project › Werf › Werkdagen* (per dag en persoon: totale werkdag,
+rijtijd, tijd op de werf, pauze, met de logs en een knop naar de kaart) en
+*Werkdag-logs* (elke log apart). Het bureau kan een tijdstip verbeteren; het
+getikte tijdstip blijft bewaard als *Oorspronkelijk tijdstip*.
+
+## Op de gsm
+
+Het portaal is ingericht voor gebruik op een telefoon:
+
+* *Mijn werven* toont elke werf als een kaart die je overal kunt aantikken,
+  in plaats van een tabel;
+* de tabs van een werf staan op één rij die zijwaarts schuift en bovenaan
+  blijft staan; de actieve tab schuift in beeld;
+* knoppen en invoervelden zijn groot genoeg voor een duim (de knoppen van
+  *Mijn werkdag* twee per rij, de eerste over de volle breedte), en velden
+  laten de browser niet inzoomen;
+* de vensters *Uren ingeven* en *Stop* vullen het scherm, met de knoppen
+  onderaan in bereik;
+* lange namen en adressen breken af in plaats van de pagina breder te maken.
+
 ## Uren registreren (start/stop)
 
 Bovenaan elke werf staat de urenregistratie:

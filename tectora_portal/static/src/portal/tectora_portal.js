@@ -47,6 +47,69 @@
         });
     }
 
+    /* "Mijn werkdag": a tap first asks the device for its position (a few
+       seconds at most), then posts the log with it; without a position the
+       log is posted all the same. */
+    function workdayPosition() {
+        document.querySelectorAll(".o_tectora_workday_form").forEach(function (form) {
+            var sent = false;
+            form.addEventListener("submit", function (event) {
+                if (sent) {
+                    return;
+                }
+                event.preventDefault();
+                var button = event.submitter;
+                var send = function () {
+                    if (sent) {
+                        return;
+                    }
+                    sent = true;
+                    if (button && button.name) {
+                        var input = document.createElement("input");
+                        input.type = "hidden";
+                        input.name = button.name;
+                        input.value = button.value;
+                        form.appendChild(input);
+                    }
+                    form.submit();
+                };
+                form.querySelectorAll('button[type="submit"]').forEach(function (other) {
+                    other.disabled = true;
+                });
+                var hint = form.querySelector(".o_tectora_workday_hint");
+                if (hint) {
+                    hint.textContent = "Locatie bepalen...";
+                }
+                if (!navigator.geolocation) {
+                    send();
+                    return;
+                }
+                /* Never wait on the device longer than this. */
+                window.setTimeout(send, 9000);
+                navigator.geolocation.getCurrentPosition(function (position) {
+                    form.querySelector('input[name="latitude"]').value = position.coords.latitude;
+                    form.querySelector('input[name="longitude"]').value = position.coords.longitude;
+                    form.querySelector('input[name="accuracy"]').value = position.coords.accuracy || "";
+                    send();
+                }, send, { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 });
+            });
+        });
+    }
+
+    /* On a phone the tabs are one row that scrolls sideways: keep the
+       active one in view. */
+    function showActiveTab() {
+        var active = document.querySelector(".o_tectora_tabs .nav-link.active");
+        if (active && active.scrollIntoView) {
+            active.scrollIntoView({ block: "nearest", inline: "center" });
+        }
+        document.querySelectorAll('.o_tectora_tabs [data-bs-toggle="tab"]').forEach(function (link) {
+            link.addEventListener("shown.bs.tab", function () {
+                link.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+            });
+        });
+    }
+
     function confirmStop() {
         var form = document.querySelector(".o_tectora_stop_form");
         if (!form) {
@@ -72,6 +135,8 @@
         window.setInterval(tickElapsed, 1000);
         rememberTab();
         confirmStop();
+        workdayPosition();
+        showActiveTab();
     }
 
     if (document.readyState === "loading") {
