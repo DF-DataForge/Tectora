@@ -18,7 +18,9 @@
                         invisible="not tectora_locked"
                         help="De dakmeting mag de lijnen weer aanpassen ('Offerte bijwerken uit meting')."/>
             </xpath>
-            <xpath expr="//field[@name='fiscal_position_id']/.." position="after">
+            <!-- One VAT rate for the whole quotation: on top of the form,
+                 with the other details of the order. -->
+            <xpath expr="//group[@name='order_details']" position="inside">
                 <label for="tectora_tax_id"/>
                 <div class="o_row">
                     <field name="tectora_tax_id" options="{'no_create': True}"/>
