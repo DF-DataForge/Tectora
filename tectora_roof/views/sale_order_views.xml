@@ -27,7 +27,7 @@
                             class="btn-link mb-1 px-0"
                             invisible="state not in ('draft', 'sent')"
                             confirm="Het gekozen btw-tarief wordt op alle productregels gezet (zonder tarief: de btw van de producten en de fiscale positie). Doorgaan?"
-                            help="Zet het gekozen btw-tarief op elke productregel van deze offerte."/>
+                            help="Zet het gekozen btw-tarief op elke productregel van deze offerte. Een product dat nadien bijkomt, krijgt het tarief vanzelf."/>
                 </div>
             </xpath>
             <!-- First the template, then the roofs: every roof gets a plan on

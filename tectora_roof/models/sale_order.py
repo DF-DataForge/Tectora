@@ -144,8 +144,8 @@ class SaleOrder(models.Model):
         check_company=True,
         help="Eén btw-tarief voor de hele offerte, bv. 6% bij renovatie van een "
         "woning ouder dan 10 jaar. Kies het tarief en klik op 'Toepassen op "
-        "alle regels': elke productregel krijgt dan dit tarief. Regels die "
-        "nadien bijkomen, houden de btw van hun product tot u opnieuw toepast.",
+        "alle regels': elke productregel krijgt dan dit tarief. Een product dat "
+        "nadien bijkomt, krijgt het tarief vanzelf.",
     )
     tectora_follow_measurement = fields.Boolean(
         string="Offerte volgt de meting",
@@ -946,8 +946,10 @@ class SaleOrder(models.Model):
 
     # ------------------------------------------------------------------- btw
     def action_apply_tectora_tax(self):
-        """Put the chosen tax on every product line. Deliberately a button,
-        not an automatism: the user decides when the whole order switches."""
+        """Put the chosen tax on every product line. Deliberately a button
+        for the lines already there: the user decides when the whole order
+        switches. A product added afterwards takes the tax by itself (see
+        sale.order.line._compute_tax_ids)."""
         for order in self:
             lines = order.order_line.filtered(lambda line: not line.display_type)
             if not lines:
