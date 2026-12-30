@@ -280,12 +280,14 @@ class TectoraRoofProject(models.Model):
     )
     quote_notes = fields.Text(
         string="Algemene nota's",
-        default=lambda self: self.env["ir.config_parameter"].sudo().get_str(
-            "tectora_roof.quote_notes"
-        ) or False,
-        help="Komt als laatste segment op de offerte (Algemene nota's): "
-        "prijsafspraken, uitvoering, betalingsvoorwaarden, garantie. Een nieuw "
-        "project begint met de standaardtekst uit de instellingen.",
+        compute="_compute_quote_notes",
+        inverse="_inverse_quote_notes",
+        store=True,
+        readonly=False,
+        help="Komt als laatste segment op de offerte (Algemene nota's): de "
+        "blokken van het project onder elkaar (prijsafspraken, uitvoering, "
+        "betalingsvoorwaarden, garantie). Een nieuw project begint met de "
+        "blokken die onder Verkoop → Configuratie als Standaard staan.",
     )
     general_line_ids = fields.One2many(
         "tectora.roof.section.product", "project_direct_id",
@@ -803,6 +805,8 @@ class TectoraRoofProject(models.Model):
         for project in projects.filtered(lambda p: not p.color):
             project.color = (project.id % 11) + 1
         projects._autogenerate_planning()
+        # The general notes: the central blocks marked Standaard.
+        projects.with_context(tectora_sync=True)._tectora_add_default_notes()
         return projects
 
     def write(self, vals):

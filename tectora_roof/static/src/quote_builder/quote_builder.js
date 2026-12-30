@@ -124,10 +124,59 @@ export class TectoraQuoteBuilder extends Component {
         await this.afterChange();
     }
 
-    async setNotes(ev) {
-        await this.record.update({ quote_notes: ev.target.value });
-        await this.ensureSaved();
-        await this.load();
+    // ------------------------------------------------------ general notes
+    // In blocks: picked from the central ones (Verkoop -> Configuratie),
+    // changed for this project, or one's own.
+
+    async addNote(template) {
+        if (!(await this.ensureSaved())) {
+            return;
+        }
+        await this.orm.call(
+            "tectora.roof.project", "tectora_builder_add_notes", [[this.record.resId], [template.id]]
+        );
+        await this.afterChange();
+    }
+
+    async addOwnNote() {
+        if (!(await this.ensureSaved())) {
+            return;
+        }
+        await this.orm.call(
+            "tectora.roof.project", "tectora_builder_add_own_note", [[this.record.resId]]
+        );
+        await this.afterChange();
+    }
+
+    async setNote(block, field, ev) {
+        if (!(await this.ensureSaved())) {
+            return;
+        }
+        await this.orm.write("tectora.roof.project.note", [block.id], { [field]: ev.target.value });
+        await this.afterChange();
+    }
+
+    async removeNote(block) {
+        if (!(await this.ensureSaved())) {
+            return;
+        }
+        await this.orm.unlink("tectora.roof.project.note", [block.id]);
+        await this.afterChange();
+    }
+
+    /** One place up (-1) or down (1): the blocks are numbered again. */
+    async moveNote(block, step) {
+        const blocks = [...this.state.data.note_blocks];
+        const index = blocks.findIndex((b) => b.id === block.id);
+        const other = index + step;
+        if (index < 0 || other < 0 || other >= blocks.length || !(await this.ensureSaved())) {
+            return;
+        }
+        [blocks[index], blocks[other]] = [blocks[other], blocks[index]];
+        await Promise.all(blocks.map((b, i) =>
+            this.orm.write("tectora.roof.project.note", [b.id], { sequence: (i + 1) * 10 })
+        ));
+        await this.afterChange();
     }
 
     async openOrder() {

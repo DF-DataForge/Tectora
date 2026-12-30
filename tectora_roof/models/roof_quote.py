@@ -253,6 +253,7 @@ class TectoraRoofProject(models.Model):
         result.update({
             "segments": segments,
             "notes": self.quote_notes or "",
+            **self._tectora_note_blocks(),
             "roofs": [{"id": r.id, "name": r._subsection_name()} for r in self.roof_ids],
         })
         return result

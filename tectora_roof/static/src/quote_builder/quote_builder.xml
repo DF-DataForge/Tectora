@@ -87,13 +87,59 @@
                                 </tr>
                             </tbody>
                         </table>
+                        <!-- The general notes, in blocks: picked from the central
+                             ones, changed for this project, or one's own. -->
                         <div t-if="segment.kind === 'notes'" class="p-2">
-                            <textarea class="form-control form-control-sm" rows="6"
-                                      placeholder="Prijsafspraken, uitvoering, betalingsvoorwaarden, garantie…"
-                                      t-att-value="data.notes"
-                                      t-on-change="(ev) => this.setNotes(ev)"/>
+                            <div t-foreach="data.note_blocks" t-as="block" t-key="block.id"
+                                 class="o_tectora_note_block border rounded p-2 mb-2">
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    <input type="text" class="form-control form-control-sm fw-bold"
+                                           placeholder="Titel van het blok"
+                                           t-att-value="block.name"
+                                           t-on-change="(ev) => this.setNote(block, 'name', ev)"/>
+                                    <span t-if="block.own" class="badge text-bg-light border">Eigen blok</span>
+                                    <button type="button" class="btn btn-link btn-sm p-0"
+                                            title="Naar boven" t-att-disabled="block_first"
+                                            t-on-click="() => this.moveNote(block, -1)">
+                                        ▲
+                                    </button>
+                                    <button type="button" class="btn btn-link btn-sm p-0"
+                                            title="Naar beneden" t-att-disabled="block_last"
+                                            t-on-click="() => this.moveNote(block, 1)">
+                                        ▼
+                                    </button>
+                                    <button type="button" class="btn btn-link btn-sm p-0 text-danger"
+                                            title="Blok van de offerte halen"
+                                            t-on-click="() => this.removeNote(block)">
+                                        <i class="oi" data-icon="delete"/>
+                                    </button>
+                                </div>
+                                <textarea class="form-control form-control-sm" rows="4"
+                                          placeholder="Tekst van het blok"
+                                          t-att-value="block.body"
+                                          t-on-change="(ev) => this.setNote(block, 'body', ev)"/>
+                            </div>
+                            <div t-if="!data.note_blocks.length" class="small text-muted mb-2">
+                                Nog geen nota's op deze offerte: kies hieronder een blok of voeg een eigen blok toe.
+                            </div>
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <span class="small text-muted">Blok toevoegen:</span>
+                                <button t-foreach="data.note_library" t-as="template" t-key="template.id"
+                                        type="button" class="btn btn-outline-secondary btn-sm"
+                                        t-on-click="() => this.addNote(template)">
+                                    + <t t-out="template.name"/>
+                                </button>
+                                <button type="button" class="btn btn-outline-primary btn-sm"
+                                        t-on-click="() => this.addOwnNote()">
+                                    + Eigen blok
+                                </button>
+                            </div>
+                            <div class="small text-muted mt-1">
+                                De blokken beheer je onder Verkoop → Configuratie → Algemene nota's.
+                                Wat je hier wijzigt, geldt enkel voor deze offerte.
+                            </div>
                         </div>
-                        <div class="card-body py-1 px-2">
+                        <div t-if="segment.kind !== 'notes'" class="card-body py-1 px-2">
                             <button type="button" class="btn btn-link btn-sm p-0"
                                     t-on-click="() => this.addProducts(segment)">
                                 <i class="oi" data-icon="add"/> Product toevoegen
