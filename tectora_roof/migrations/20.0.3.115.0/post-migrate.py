@@ -19,6 +19,9 @@ def migrate(cr, version):
         "SELECT id, quote_notes FROM tectora_roof_project "
         "WHERE COALESCE(TRIM(quote_notes), '') != ''"
     )
+    # The expected revenue of a lead follows its quotations from now on.
+    leads = env["crm.lead"].with_context(active_test=False).search([("order_ids", "!=", False)])
+    env.add_to_compute(leads._fields["expected_revenue"], leads)
     Note = env["tectora.roof.project.note"]
     have = set(Note.search([]).project_id.ids)
     Note.create([

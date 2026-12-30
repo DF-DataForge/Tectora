@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from odoo import _, fields, models
+from odoo import _, api, fields, models
 
 
 class CrmLead(models.Model):
@@ -9,6 +9,33 @@ class CrmLead(models.Model):
         "tectora.roof.project", "opportunity_id", string="Dakprojecten"
     )
     roof_project_count = fields.Integer(compute="_compute_roof_project_count")
+
+    # The expected revenue follows the quotations under the lead: their
+    # average (untaxed), as the customer will take one of them. Still to be
+    # typed in as long as the lead has no quotation.
+    expected_revenue = fields.Monetary(
+        compute="_compute_tectora_expected_revenue", store=True, readonly=False,
+    )
+
+    @api.depends("order_ids.amount_untaxed", "order_ids.state", "order_ids.currency_id")
+    def _compute_tectora_expected_revenue(self):
+        for lead in self:
+            orders = lead.order_ids.filtered(lambda order: order.state != "cancel")
+            if not orders:
+                # No quotation (yet): what was entered stays.
+                lead.expected_revenue = lead.expected_revenue
+                continue
+            currency = lead.company_currency or lead.env.company.currency_id
+            company = lead.company_id or lead.env.company
+            total = sum(
+                order.currency_id._convert(
+                    order.amount_untaxed, currency, company,
+                    order.date_order or fields.Date.context_today(lead),
+                ) if order.currency_id and order.currency_id != currency
+                else order.amount_untaxed
+                for order in orders
+            )
+            lead.expected_revenue = currency.round(total / len(orders))
 
     def _compute_roof_project_count(self):
         for lead in self:

@@ -55,7 +55,7 @@ Flat-roof measurement for roofing contractors, fully integrated in Odoo:
     "license": "Other proprietary",
     "author": "Data Forge",
     "website": "https://www.data-forge.be",
-    "depends": ["sale_management", "crm", "project", "sale_project", "hr"],
+    "depends": ["sale_management", "crm", "sale_crm", "project", "sale_project", "hr"],
     "external_dependencies": {"python": ["requests", "PIL"]},
     "data": [
         "security/ir.access.csv",
