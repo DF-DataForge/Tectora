@@ -96,6 +96,20 @@
         });
     }
 
+    /* On a phone the tabs are one row that scrolls sideways: keep the
+       active one in view. */
+    function showActiveTab() {
+        var active = document.querySelector(".o_tectora_tabs .nav-link.active");
+        if (active && active.scrollIntoView) {
+            active.scrollIntoView({ block: "nearest", inline: "center" });
+        }
+        document.querySelectorAll('.o_tectora_tabs [data-bs-toggle="tab"]').forEach(function (link) {
+            link.addEventListener("shown.bs.tab", function () {
+                link.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+            });
+        });
+    }
+
     function confirmStop() {
         var form = document.querySelector(".o_tectora_stop_form");
         if (!form) {
@@ -122,6 +136,7 @@
         rememberTab();
         confirmStop();
         workdayPosition();
+        showActiveTab();
     }
 
     if (document.readyState === "loading") {

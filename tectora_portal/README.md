@@ -62,6 +62,21 @@ rijtijd, tijd op de werf, pauze, met de logs en een knop naar de kaart) en
 *Werkdag-logs* (elke log apart). Het bureau kan een tijdstip verbeteren; het
 getikte tijdstip blijft bewaard als *Oorspronkelijk tijdstip*.
 
+## Op de gsm
+
+Het portaal is ingericht voor gebruik op een telefoon:
+
+* *Mijn werven* toont elke werf als een kaart die je overal kunt aantikken,
+  in plaats van een tabel;
+* de tabs van een werf staan op één rij die zijwaarts schuift en bovenaan
+  blijft staan; de actieve tab schuift in beeld;
+* knoppen en invoervelden zijn groot genoeg voor een duim (de knoppen van
+  *Mijn werkdag* twee per rij, de eerste over de volle breedte), en velden
+  laten de browser niet inzoomen;
+* de vensters *Uren ingeven* en *Stop* vullen het scherm, met de knoppen
+  onderaan in bereik;
+* lange namen en adressen breken af in plaats van de pagina breder te maken.
+
 ## Uren registreren (start/stop)
 
 Bovenaan elke werf staat de urenregistratie:

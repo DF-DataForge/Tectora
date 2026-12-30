@@ -55,7 +55,8 @@
                         <t t-else="">Er zijn nog geen werven waarop je ingepland bent.</t>
                     </div>
                 </t>
-                <t t-else="" t-call="portal.portal_table">
+                <div t-else="" class="o_tectora_sites_list">
+                <t t-call="portal.portal_table">
                     <thead>
                         <tr class="active">
                             <th>Werf</th>
@@ -109,6 +110,7 @@
                         </tr>
                     </tbody>
                 </t>
+                </div>
             </div>
         </t>
     </template>
@@ -438,7 +440,7 @@
     <!-- ======================================================== manual modal -->
     <template id="portal_site_manual_modal" name="Portaal: uren rechtstreeks ingeven">
         <div class="modal fade" id="tectoraManualModal" tabindex="-1" aria-labelledby="tectoraManualModalLabel" aria-hidden="true">
-            <div class="modal-dialog">
+            <div class="modal-dialog modal-fullscreen-sm-down modal-dialog-scrollable">
                 <form method="post" class="modal-content o_tectora_manual_form"
                       t-attf-action="/my/werven/#{site.id}/uren/ingeven">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
@@ -511,7 +513,7 @@
     <!-- ========================================================== stop modal -->
     <template id="portal_site_stop_modal" name="Portaal: uren stoppen">
         <div class="modal fade" id="tectoraStopModal" tabindex="-1" aria-labelledby="tectoraStopModalLabel" aria-hidden="true">
-            <div class="modal-dialog">
+            <div class="modal-dialog modal-fullscreen-sm-down modal-dialog-scrollable">
                 <form method="post" class="modal-content o_tectora_stop_form"
                       t-attf-action="/my/werven/#{site.id}/uren/#{running_timer.id}/stop">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>

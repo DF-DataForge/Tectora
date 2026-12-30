@@ -54,3 +54,176 @@
 .o_tectora_site_row td {
     vertical-align: middle;
 }
+
+/* ------------------------------------------------------------------ phone
+   The portal is used on the roof, on a phone, often with gloves: large
+   targets, nothing that scrolls the page sideways, inputs that do not make
+   the browser zoom. */
+
+.o_tectora_portal {
+    /* Long names and addresses wrap instead of widening the page. */
+    overflow-wrap: anywhere;
+
+    .o_tectora_workday_form .btn {
+        min-height: 2.75rem;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .o_tectora_portal {
+        /* 16px: iOS zooms in on anything smaller when it gets the focus. */
+        .form-control,
+        .form-select,
+        textarea {
+            font-size: 16px;
+            min-height: 2.75rem;
+        }
+        .form-check-input {
+            width: 1.4em;
+            height: 1.4em;
+            margin-top: 0.1em;
+        }
+        .form-check-label {
+            padding: 0.25rem 0 0.25rem 0.35rem;
+        }
+
+        /* Every button is a comfortable target for a thumb. */
+        .btn {
+            min-height: 2.75rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn-sm {
+            font-size: 0.95rem;
+            padding: 0.45rem 0.8rem;
+        }
+        a[href^="tel:"] {
+            display: inline-block;
+            padding: 0.35rem 0;
+            font-size: 1.05rem;
+        }
+
+        /* Mijn werkdag: two buttons a row, the first one full width. */
+        .o_tectora_workday_form .d-flex > .btn {
+            flex: 1 1 calc(50% - 0.5rem);
+            font-size: 1.05rem;
+            min-height: 3.25rem;
+            white-space: normal;
+        }
+        .o_tectora_workday_form .d-flex > .btn:first-child {
+            flex-basis: 100%;
+        }
+        .o_tectora_workday .list-unstyled li {
+            padding: 0.2rem 0;
+        }
+
+        /* The tabs: one row that scrolls sideways, sticky under the top. */
+        .o_tectora_tabs {
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            overflow-y: hidden;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            background: var(--body-bg, #fff);
+
+            &::-webkit-scrollbar {
+                display: none;
+            }
+            .nav-item {
+                flex: 0 0 auto;
+            }
+            .nav-link {
+                white-space: nowrap;
+                padding: 0.75rem 0.9rem;
+            }
+        }
+
+        .card-body {
+            padding: 0.85rem;
+        }
+        .o_tectora_elapsed {
+            font-size: 2.4rem;
+        }
+        .o_tectora_kpi {
+            font-size: 1.25rem;
+        }
+        .o_tectora_drawing {
+            max-height: 70vh;
+            width: 100%;
+        }
+
+        /* Tables: less padding, and the wide ones scroll inside their box. */
+        .table {
+            font-size: 0.95rem;
+        }
+        .table > :not(caption) > * > * {
+            padding: 0.45rem 0.4rem;
+        }
+        .table-responsive {
+            margin-left: -0.25rem;
+            margin-right: -0.25rem;
+        }
+
+        /* Photos: three a row, whatever the width of the phone. */
+        .o_tectora_photo {
+            width: calc(33.333vw - 1.5rem);
+            height: calc(33.333vw - 1.5rem);
+            max-width: 140px;
+            max-height: 140px;
+        }
+
+        /* A modal fills the screen; its buttons stay in reach at the bottom. */
+        .modal-footer {
+            position: sticky;
+            bottom: 0;
+            background: var(--body-bg, #fff);
+
+            .btn {
+                flex: 1 1 0;
+            }
+        }
+    }
+}
+
+/* Mijn werven on a phone: every site a card you tap anywhere, instead of a
+   table that has to be read sideways. */
+@media (max-width: 575.98px) {
+    .o_tectora_portal .o_tectora_sites_list table {
+        thead {
+            display: none;
+        }
+        tbody,
+        tr,
+        td {
+            display: block;
+            width: 100%;
+        }
+        .o_tectora_site_row {
+            position: relative;
+            padding: 0.75rem 0.25rem;
+            border-bottom: 1px solid var(--border-color, #dee2e6);
+        }
+        .o_tectora_site_row td {
+            border: 0;
+            padding: 0.1rem 0.5rem;
+            text-align: left !important;
+        }
+        .o_tectora_site_row td:first-child a {
+            font-size: 1.05rem;
+
+            /* The whole card opens the site. */
+            &::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+            }
+        }
+        .o_tectora_site_row td.d-none {
+            display: none;
+        }
+    }
+}
