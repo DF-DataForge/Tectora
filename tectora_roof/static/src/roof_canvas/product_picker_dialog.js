@@ -20,6 +20,9 @@ export class RoofProductPickerDialog extends Component {
         title: t.string(),
         domain: t.array(),
         onConfirm: t.function(),
+        // Takes products off the item(s): what was assigned to the clicked
+        // item and is unticked in "Alle producten" -- (productIds, targetKeys).
+        onRemove: t.function().optional(),
         close: t.function(),
         assignedDomain: t.array().optional(),
         assignedLabel: t.string().optional(),
@@ -62,6 +65,9 @@ export class RoofProductPickerDialog extends Component {
     setup() {
         this.orm = useService("orm");
         this.assignedByProduct = {}; // product_id -> [line summaries]
+        // The products of "Alle producten" the clicked item has already:
+        // ticked from the start, taken off again when unticked.
+        this.initialSelected = new Set();
         this.state = proxy({
             products: [],
             tab: "products", // "buildup" (Dakopbouw) or "products"
@@ -148,9 +154,6 @@ export class RoofProductPickerDialog extends Component {
             if (this.props.buildup) {
                 await this.loadBuildup();
             }
-            if (this.props.edges) {
-                await this.loadEdges();
-            }
             this.state.products = await this.orm.searchRead(
                 "product.product",
                 this.props.domain,
@@ -169,6 +172,16 @@ export class RoofProductPickerDialog extends Component {
                         this.lineSummary(line)
                     );
                 }
+            }
+            // What the clicked item has already is ticked again.
+            for (const product of this.state.products) {
+                if (this.assignedByProduct[product.id]) {
+                    this.initialSelected.add(product.id);
+                    this.state.selected[product.id] = true;
+                }
+            }
+            if (this.props.edges) {
+                await this.loadEdges();
             }
             if (this.props.demolition) {
                 await this.loadDemolition();
@@ -724,7 +737,19 @@ export class RoofProductPickerDialog extends Component {
             "tectora.roof.project", "tectora_get_edge_options", [[this.props.edges.projectId]]
         );
         this.edges.options = data;
+        // What the clicked side has already is chosen again: its roof edge
+        // (type, height, finish) or its connections.
+        const edge = data.edges.find((p) => this.assignedByProduct[p.id]);
+        const connections = data.connections.filter((p) => this.assignedByProduct[p.id]);
+        if (edge) {
+            this.edges.kind = "edge";
+            this.edges.edge = { type: edge.type, height: edge.height_label, product: edge.id };
+        } else if (connections.length) {
+            this.edges.kind = "connection";
+        }
+        this.edges.connections = Object.fromEntries(connections.map((p) => [p.id, true]));
         this.edges.loaded = true;
+        this.refreshEdgeCorners();
     }
 
     get edgeTypes() {
@@ -1224,6 +1249,16 @@ export class RoofProductPickerDialog extends Component {
         return Object.keys(this.state.selected).map(Number);
     }
 
+    /** Newly ticked: not yet on the clicked item. */
+    get addedIds() {
+        return this.selectedIds.filter((id) => !this.initialSelected.has(id));
+    }
+
+    /** Unticked: on the clicked item, to be taken off. */
+    get removedIds() {
+        return [...this.initialSelected].filter((id) => !this.state.selected[id]);
+    }
+
     // ------------------------------------------------------- multiple items
     get targets() {
         return this.props.targets || [];
@@ -1300,9 +1335,15 @@ export class RoofProductPickerDialog extends Component {
     }
 
     async confirm() {
-        const ids = this.selectedIds;
+        const added = this.addedIds;
+        const removed = this.removedIds;
+        // With several items, what stays ticked goes onto the others too.
+        const ids = this.selectedTargetKeys.length ? this.selectedIds : added;
         const targetKeys = this.selectedTargetKeys;
         this.props.close();
+        if (removed.length && this.props.onRemove) {
+            await this.props.onRemove(removed, targetKeys);
+        }
         if (ids.length) {
             await this.props.onConfirm(ids, targetKeys);
         }

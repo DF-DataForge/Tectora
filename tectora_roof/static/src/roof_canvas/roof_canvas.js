@@ -4280,6 +4280,46 @@ export class RoofCanvasField extends Component {
             preselectedTargets: preselected,
             baseLabel: this.multiSelectLabel(hit),
             quantityUnit: isSurface ? " m²" : isCorner ? "" : " m",
+            // Products unticked in "Alle producten": off the clicked item and
+            // the other items ticked.
+            onRemove: async (productIds, targetKeys) => {
+                const picked = new Set(targetKeys || []);
+                const wanted = new Set([
+                    `${targetIds[0]}|${sideNumber}`,
+                    ...others
+                        .filter((item) => picked.has(item.key))
+                        .map((item) => `${recordByShape[item.shapeId]}|${item.sideNumber}`),
+                ]);
+                try {
+                    const lines = await this.orm.searchRead(
+                        "tectora.roof.section.product",
+                        [
+                            [linkField, "in", [...wanted].map((key) => parseInt(key))],
+                            ["coverage", "=", coverage],
+                            ["product_id", "in", productIds],
+                        ],
+                        [linkField, "edge_index"]
+                    );
+                    const ids = lines
+                        .filter((line) => wanted.has(`${line[linkField][0]}|${line.edge_index}`))
+                        .map((line) => line.id);
+                    if (ids.length) {
+                        await this.orm.unlink("tectora.roof.section.product", ids);
+                        await record.load();
+                        this.notification.add(
+                            _t("%s lijn(en) verwijderd.", ids.length), { type: "success" }
+                        );
+                    }
+                } catch (error) {
+                    console.warn("Roof canvas: removing products failed", error);
+                    this.notification.add(
+                        _t("Producten verwijderen is mislukt, probeer opnieuw."),
+                        { type: "danger" }
+                    );
+                }
+                this.draw();
+                this.refreshPanel();
+            },
             // ``options`` ({product id: {mode, factor, quantity, conditional}}):
             // how a free product of a calculator tab is counted -- the item's
             // measure times a factor, or a fixed number -- and whether it is
