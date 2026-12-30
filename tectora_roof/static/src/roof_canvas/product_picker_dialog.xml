@@ -875,9 +875,15 @@
                     </t>
                 </button>
                 <button t-else="" type="button" class="btn btn-primary"
-                        t-att-disabled="!this.selectedIds.length"
+                        t-att-disabled="!this.addedIds.length and !this.removedIds.length and !(this.itemCount > 1 and this.selectedIds.length)"
                         t-on-click="this.confirm">
-                    Toevoegen (<t t-out="this.selectedIds.length"/>)
+                    <t t-if="this.removedIds.length">
+                        Toepassen (<t t-out="this.addedIds.length"/> toevoegen,
+                        <t t-out="this.removedIds.length"/> verwijderen)
+                    </t>
+                    <t t-else="">
+                        Toevoegen (<t t-out="this.itemCount > 1 ? this.selectedIds.length : this.addedIds.length"/>)
+                    </t>
                     <t t-if="this.itemCount > 1">
                         op <t t-out="this.itemCount"/> items
                     </t>
