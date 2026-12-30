@@ -71,6 +71,11 @@ class ResPartner(models.Model):
         string="Urenregistratie", default=True,
         help="De urenregistratie (start – stop / uren ingeven) en de uren op de werf.")
 
+    tectora_portal_show_workday = fields.Boolean(
+        string="Werkdag-logs", default=True,
+        help="Het blok Mijn werkdag: start werkdag, vertrek en aankomst, "
+        "pauze en einde werkdag, elk met tijdstip en gps-locatie.")
+
     tectora_hourly_cost = fields.Monetary(
         string="Uurkost",
         currency_field="currency_id",
@@ -91,6 +96,7 @@ class ResPartner(models.Model):
             "execution": self.tectora_portal_show_execution,
             "report": self.tectora_portal_show_report,
             "hours": self.tectora_portal_show_hours,
+            "workday": self.tectora_portal_show_workday,
         }
 
     def _tectora_portal_user(self):

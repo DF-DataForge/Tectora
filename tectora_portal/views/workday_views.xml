@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- The working days logged on the portal: per person and day, with the
+         logs (time, site, position) and the totals. -->
+    <record id="view_tectora_portal_workday_list" model="ir.ui.view">
+        <field name="name">tectora.portal.workday.list</field>
+        <field name="model">tectora.portal.workday</field>
+        <field name="arch" type="xml">
+            <list string="Werkdagen" create="0" decoration-success="state != 'closed'"
+                  decoration-warning="auto_closed">
+                <field name="date"/>
+                <field name="partner_id"/>
+                <field name="start_datetime" widget="datetime" optional="show"/>
+                <field name="end_datetime" widget="datetime" optional="show"/>
+                <field name="project_ids" widget="many2many_tags" optional="show"/>
+                <field name="total_hours" widget="float_time" sum="Totaal"/>
+                <field name="travel_hours" widget="float_time" sum="Rijtijd"/>
+                <field name="site_hours" widget="float_time" sum="Op de werf"/>
+                <field name="break_hours" widget="float_time" sum="Pauze"/>
+                <field name="auto_closed" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-success="state not in ('closed', 'break')"
+                       decoration-warning="state == 'break'"
+                       decoration-muted="state == 'closed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tectora_portal_workday_form" model="ir.ui.view">
+        <field name="name">tectora.portal.workday.form</field>
+        <field name="model">tectora.portal.workday</field>
+        <field name="arch" type="xml">
+            <form string="Werkdag" create="0">
+                <header>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="started,to_site,on_site,closed"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="partner_id" readonly="1"/>
+                            <field name="date" readonly="1"/>
+                            <field name="current_project_id" invisible="not current_project_id"/>
+                            <field name="auto_closed" invisible="not auto_closed"/>
+                        </group>
+                        <group>
+                            <field name="total_hours" widget="float_time"/>
+                            <field name="travel_hours" widget="float_time"/>
+                            <field name="site_hours" widget="float_time"/>
+                            <field name="break_hours" widget="float_time"/>
+                        </group>
+                    </group>
+                    <!-- The office may correct a time: the tapped one stays. -->
+                    <field name="log_ids">
+                        <list editable="bottom" decoration-muted="automatic">
+                            <field name="timestamp"/>
+                            <field name="event"/>
+                            <field name="project_id" options="{'no_create': True}"/>
+                            <field name="original_timestamp" optional="show"/>
+                            <field name="latitude" optional="hide"/>
+                            <field name="longitude" optional="hide"/>
+                            <field name="accuracy" optional="show"/>
+                            <field name="automatic" optional="hide"/>
+                            <field name="has_location" column_invisible="1"/>
+                            <button name="action_open_map" type="object" icon="location_on"
+                                    title="Locatie op de kaart" invisible="not has_location"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tectora_portal_workday_search" model="ir.ui.view">
+        <field name="name">tectora.portal.workday.search</field>
+        <field name="model">tectora.portal.workday</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <field name="date"/>
+                <filter name="today" string="Vandaag" domain="[('date', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="open" string="Lopend" domain="[('state', '!=', 'closed')]"/>
+                <filter name="auto_closed" string="Automatisch afgesloten" domain="[('auto_closed', '=', True)]"/>
+                <group>
+                    <filter name="group_date" string="Dag" context="{'group_by': 'date:day'}"/>
+                    <filter name="group_partner" string="Persoon" context="{'group_by': 'partner_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_tectora_portal_workday" model="ir.actions.act_window">
+        <field name="name">Werkdagen</field>
+        <field name="res_model">tectora.portal.workday</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_group_date': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nog geen werkdagen gelogd</p>
+            <p>De medewerkers loggen hun dag op het portaal (blok Mijn werkdag): start, vertrek
+               en aankomst, pauze en einde, elk met tijdstip en locatie.</p>
+        </field>
+    </record>
+
+    <!-- Every log on its own: who was where, when. -->
+    <record id="view_tectora_portal_workday_log_list" model="ir.ui.view">
+        <field name="name">tectora.portal.workday.log.list</field>
+        <field name="model">tectora.portal.workday.log</field>
+        <field name="arch" type="xml">
+            <list string="Werkdag-logs" create="0">
+                <field name="timestamp"/>
+                <field name="partner_id"/>
+                <field name="event"/>
+                <field name="project_id"/>
+                <field name="accuracy" optional="show"/>
+                <field name="original_timestamp" optional="hide"/>
+                <field name="has_location" column_invisible="1"/>
+                <button name="action_open_map" type="object" icon="location_on"
+                        title="Locatie op de kaart" invisible="not has_location"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_tectora_portal_workday_log" model="ir.actions.act_window">
+        <field name="name">Werkdag-logs</field>
+        <field name="res_model">tectora.portal.workday.log</field>
+        <field name="view_mode">list</field>
+    </record>
+
+</odoo>

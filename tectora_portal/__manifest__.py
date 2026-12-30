@@ -40,7 +40,7 @@ on the registration. The reports and the hour registrations are also
 visible in the back office, under Dakmeting and on the project dashboard's
 *Uitvoering* tab.
     """,
-    "version": "20.0.2.2.0",
+    "version": "20.0.2.3.0",
     "category": "Sales",
     "license": "Other proprietary",
     "author": "Data Forge",
@@ -51,6 +51,7 @@ visible in the back office, under Dakmeting and on the project dashboard's
         "data/ir_cron_data.xml",
         "data/portal_entry_data.xml",
         "views/roof_timer_views.xml",
+        "views/workday_views.xml",
         "views/roof_execution_report_views.xml",
         "views/roof_planning_views.xml",
         "views/res_partner_views.xml",

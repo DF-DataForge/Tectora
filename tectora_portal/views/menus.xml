@@ -13,4 +13,16 @@
               action="action_tectora_roof_execution_report"
               sequence="60"/>
 
+    <menuitem id="menu_tectora_portal_workdays"
+              name="Werkdagen"
+              parent="tectora_roof.menu_project_worksite"
+              action="action_tectora_portal_workday"
+              sequence="52"/>
+
+    <menuitem id="menu_tectora_portal_workday_logs"
+              name="Werkdag-logs"
+              parent="tectora_roof.menu_project_worksite"
+              action="action_tectora_portal_workday_log"
+              sequence="53"/>
+
 </odoo>

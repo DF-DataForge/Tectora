@@ -414,6 +414,50 @@ class TestHoursLogging(TectoraPortalCase):
         self.assertEqual((rows[0]["name"], rows[1]["quantity"]), ("Opbouwwerken", 42.5))
         self.assertTrue(self.leader._tectora_portal_segments()["execution"])
 
+    def test_workday_logs_follow_the_day(self):
+        """Only the taps that make sense are allowed, and the day adds up."""
+        from datetime import timedelta
+        from odoo.exceptions import UserError
+        Workday = self.env["tectora.portal.workday"]
+        worker = self.leader
+        self.assertEqual(Workday._tectora_allowed_events(Workday), ["start_day"])
+        with self.assertRaises(UserError, msg="no departure before the day started"):
+            Workday._tectora_log(worker, "depart_site", project=self.project)
+        start = Workday._tectora_log(worker, "start_day", latitude=50.9, longitude=3.6, accuracy=12)
+        day = start.workday_id
+        self.assertTrue(start.has_location and start.maps_url)
+        self.assertEqual(day.state, "started")
+        with self.assertRaises(UserError, msg="no second start"):
+            Workday._tectora_log(worker, "start_day")
+        with self.assertRaises(UserError, msg="no arrival without a departure"):
+            Workday._tectora_log(worker, "arrive_site")
+        with self.assertRaises(UserError, msg="a departure names its site"):
+            Workday._tectora_log(worker, "depart_site")
+        Workday._tectora_log(worker, "depart_site", project=self.project)
+        self.assertEqual((day.state, day.current_project_id), ("to_site", self.project))
+        self.assertEqual(Workday._tectora_allowed_events(day), ["arrive_site"])
+        arrive = Workday._tectora_log(worker, "arrive_site")
+        self.assertEqual(arrive.project_id, self.project)
+        Workday._tectora_log(worker, "break_start")
+        self.assertEqual(Workday._tectora_allowed_events(day), ["break_stop"])
+        Workday._tectora_log(worker, "break_stop")
+        self.assertEqual(day.state, "on_site", "back where the break started")
+        Workday._tectora_log(worker, "depart_warehouse")
+        Workday._tectora_log(worker, "arrive_warehouse")
+        Workday._tectora_log(worker, "end_day")
+        self.assertEqual(day.state, "closed")
+        self.assertFalse(Workday._tectora_open_day(worker))
+        # Spread the logs over the day: 1 h travel, 2 h on site, 30 min break.
+        logs = day.log_ids.sorted("id")
+        base = logs[0].timestamp
+        for log, minutes in zip(logs, [0, 10, 40, 100, 130, 190, 220, 230]):
+            log.timestamp = base + timedelta(minutes=minutes)
+        self.assertAlmostEqual(day.travel_hours, 1.0, 2)
+        self.assertAlmostEqual(day.site_hours, 2.0, 2)
+        self.assertAlmostEqual(day.break_hours, 0.5, 2)
+        self.assertTrue(logs[1].original_timestamp, "the tapped time is kept")
+        self.assertTrue(worker._tectora_portal_segments()["workday"])
+
     def test_segments(self):
         self.leader.tectora_portal_show_materials = False
         segments = self.leader._tectora_portal_segments()

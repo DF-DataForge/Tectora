@@ -38,6 +38,15 @@
             <div class="o_tectora_portal">
                 <t t-call="portal.portal_searchbar" breadcrumbs_searchbar="True"
                    title.translate="Mijn werven"/>
+                <div t-if="message" class="alert alert-success alert-dismissible" role="status">
+                    <t t-out="message"/>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Sluiten"/>
+                </div>
+                <div t-if="error" class="alert alert-danger alert-dismissible" role="alert">
+                    <t t-out="error"/>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Sluiten"/>
+                </div>
+                <t t-if="segments['workday']" t-call="tectora_portal.portal_workday_card"/>
                 <t t-if="not projects">
                     <div class="alert alert-info" role="status">
                         <t t-if="filterby == 'today'">Vandaag staat er geen werf voor je ingepland.</t>
@@ -105,6 +114,80 @@
     </template>
 
     <!-- ================================================================ site -->
+
+    <!-- ============================================================ werkdag -->
+    <!-- "Mijn werkdag": the state of the day, the taps that make sense now
+         (each logs the time and, when the device gives it, the position)
+         and today's timeline. Expects the values of _tectora_workday_values
+         and `workday_redirect`. -->
+    <template id="portal_workday_card" name="Portaal: mijn werkdag">
+        <div class="card mb-3 o_tectora_workday">
+            <div class="card-body">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                    <h5 class="mb-0"><i class="oi me-1" data-icon="schedule"/>Mijn werkdag</h5>
+                    <span t-if="workday" class="badge rounded-pill text-bg-primary">
+                        <span t-field="workday.state"/>
+                        <t t-if="workday.current_project_id"> · <t t-out="workday.current_project_id.display_name"/></t>
+                    </span>
+                    <span t-elif="workday_shown" class="badge rounded-pill text-bg-secondary">Afgesloten</span>
+                    <span t-else="" class="badge rounded-pill text-bg-light border">Niet gestart</span>
+                </div>
+                <div t-if="workday and workday.last_log_datetime" class="text-muted small mb-2">
+                    Laatste log:
+                    <span t-field="workday.last_log_datetime" t-options="{'widget': 'datetime', 'format': 'HH:mm'}"/>
+                </div>
+                <form t-if="workday_events" method="post" action="/my/werkdag/log"
+                      class="o_tectora_workday_form">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <input type="hidden" name="redirect" t-att-value="workday_redirect"/>
+                    <input type="hidden" name="latitude"/>
+                    <input type="hidden" name="longitude"/>
+                    <input type="hidden" name="accuracy"/>
+                    <div t-if="workday_sites" class="mb-2">
+                        <label class="form-label small mb-1" for="tectora_workday_site">Werf waar je naartoe vertrekt</label>
+                        <select name="project_id" id="tectora_workday_site" class="form-select">
+                            <option t-foreach="workday_sites" t-as="option" t-att-value="option.id"
+                                    t-att-selected="'selected' if workday_site and option == workday_site else None">
+                                <t t-out="option.display_name"/>
+                                <t t-if="option.address"> — <t t-out="option.address"/></t>
+                            </option>
+                        </select>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <t t-foreach="workday_events" t-as="item">
+                            <button type="submit" name="event" t-att-value="item[0]"
+                                    t-att-disabled="'disabled' if item[0] == 'depart_site' and not workday_sites else None"
+                                    t-attf-class="btn #{'btn-primary' if item_first else 'btn-outline-primary'}">
+                                <t t-out="item[1]"/>
+                            </button>
+                        </t>
+                    </div>
+                    <div class="text-muted small mt-2 o_tectora_workday_hint">
+                        Elke knop legt het tijdstip en je locatie vast.
+                    </div>
+                </form>
+                <t t-if="workday_shown and workday_shown.log_ids">
+                    <hr class="my-2"/>
+                    <ul class="list-unstyled small mb-0">
+                        <li t-foreach="workday_shown.log_ids" t-as="log" class="d-flex gap-2">
+                            <span class="fw-bold text-nowrap" t-field="log.timestamp"
+                                  t-options="{'widget': 'datetime', 'format': 'HH:mm'}"/>
+                            <span>
+                                <span t-field="log.event"/>
+                                <t t-if="log.project_id and log.event in ('depart_site', 'arrive_site')">
+                                    · <t t-out="log.project_id.display_name"/>
+                                </t>
+                                <i t-if="log.has_location" class="oi ms-1 text-muted" data-icon="location_on"
+                                   title="Locatie vastgelegd"/>
+                            </span>
+                        </li>
+                    </ul>
+                </t>
+            </div>
+        </div>
+    </template>
+
+
     <template id="portal_site_page" name="Portaal: werf">
         <t t-call="portal.portal_layout">
             <div class="o_tectora_portal">
@@ -116,6 +199,8 @@
                     <t t-out="error"/>
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Sluiten"/>
                 </div>
+
+                <t t-if="segments['workday']" t-call="tectora_portal.portal_workday_card"/>
 
                 <!-- header -->
                 <div class="card o_tectora_site_header mb-3">
