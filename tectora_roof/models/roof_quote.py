@@ -8,6 +8,8 @@ other chapters, Algemene nota's -- the same segments as the quotation itself
 from odoo import _, api, models
 from odoo.tools.misc import format_amount
 
+from .roof_section import is_kimfix
+
 STANDARD_KINDS = ("general", "safety", "demolition", "buildup", "notes")
 
 
@@ -99,6 +101,13 @@ class TectoraRoofProject(models.Model):
                     "name": target.name or "",
                     "coverage": line.coverage,
                     "edge_index": line.edge_index or 0,
+                    # The kimfixatie lies at the foot of the upstands and
+                    # walls (the surface inside the roof edges) and around
+                    # the chimneys and domes: marked there on the drawing.
+                    "kimfix": bool(
+                        target_kind == "section" and line.coverage == "edges"
+                        and not line.edge_index and is_kimfix(line.product_id)
+                    ),
                 })
 
         for section in self.section_ids:

@@ -3204,7 +3204,33 @@ export class RoofCanvasField extends Component {
                 continue;
             }
             const { points, segments } = this.quoteOutline(shape);
-            if (target.coverage === "edges") {
+            if (target.kimfix) {
+                // Where the kimfixatie comes: along the inside of the roof
+                // edges (the foot of the upstands and walls) and around the
+                // chimneys and domes on the surface.
+                const outlines = [this.innerPolygon(shape) || points];
+                for (const other of this.shapes) {
+                    if (!["chimney", "skylight"].includes(other.kind) || !other.points
+                            || other.points.length < 3) {
+                        continue;
+                    }
+                    const box = boundingBox(other.points);
+                    if (pointInPolygon([box.x + box.w / 2, box.y + box.h / 2], shape.points)) {
+                        outlines.push(this.quoteOutline(other).points);
+                    }
+                }
+                ctx.globalAlpha = 1;
+                ctx.lineWidth = 6 / zoom;
+                for (const outline of outlines) {
+                    ctx.beginPath();
+                    ctx.moveTo(outline[0][0], outline[0][1]);
+                    for (let i = 1; i < outline.length; i++) {
+                        ctx.lineTo(outline[i][0], outline[i][1]);
+                    }
+                    ctx.closePath();
+                    ctx.stroke();
+                }
+            } else if (target.coverage === "edges") {
                 ctx.globalAlpha = 1;
                 ctx.lineWidth = 6 / zoom;
                 segments.forEach(([a, b], i) => {
