@@ -116,15 +116,16 @@ groepering.
 
 ### Ontvangen en doorleveren
 
-Een order met levering aan het magazijn wordt gewoon ontvangen. Zodra er
-iets ontvangen is voor een project, verschijnt **Leveren naar de werf** op
-de order (filter *Ontvangen, nog naar de werf*):
+Een order met levering aan het magazijn wordt gewoon ontvangen. Zodra ze
+bevestigd is, staat **Leveren naar de werf** op de order (filter *Nog naar
+de werf klaar te zetten*):
 
-- wat ontvangen is en nog niet op een uitgaande levering staat, gaat per
-  dakproject op de open levering naar de werf, vanuit het magazijn dat het
-  ontving;
-- bij een deelontvangst gaat het ontvangen deel mee; een tweede klik na de
-  volgende ontvangst neemt enkel het nieuwe;
+- wat voor een project besteld is en nog niet op een uitgaande levering
+  staat, gaat per dakproject op de open levering naar de werf, vanuit het
+  magazijn dat het ontvangt;
+- de levering kan dus al **bij het bestellen** klaargezet worden: ze wacht
+  dan op voorraad en reserveert zodra de ontvangst gevalideerd is;
+- een tweede klik neemt enkel wat sindsdien op de order bijkwam;
 - lijnen zonder project blijven in het magazijn;
 - de knop **Naar de werf** op de order opent de leveringen.
 

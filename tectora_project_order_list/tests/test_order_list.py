@@ -478,8 +478,8 @@ class TestOrderList(TransactionCase):
             row.action_deliver_from_warehouse()
 
     def test_warehouse_order_is_received_then_forwarded(self):
-        """An order delivered to the warehouse is received, and what was
-        received for the project goes on an outgoing delivery to the site."""
+        """An order delivered to the warehouse: its delivery to the site can
+        be prepared when ordering, and waits for the receipt."""
         project = self._project()
         roof = self.env["tectora.roof.project"].create({"name": "Werf", "project_id": project.id})
         membrane = self.env["product.product"].create({
@@ -490,15 +490,21 @@ class TestOrderList(TransactionCase):
             "order_line": [(0, 0, {"product_id": membrane.id, "product_qty": 6})],
         })
         self.assertEqual(order.tectora_delivery_flow, "warehouse")
-        order.button_confirm()
-        self.assertFalse(order.tectora_to_forward, "nothing received yet")
+        self.assertFalse(order.tectora_to_forward, "not ordered yet")
         with self.assertRaises(UserError):
             order.action_tectora_deliver_to_site()
+        order.button_confirm()
+        order.invalidate_recordset()
+        self.assertTrue(order.tectora_to_forward, "ordered: the delivery can be prepared")
+        action = order.action_tectora_deliver_to_site()
+        waiting = self.env["stock.picking"].browse(action["res_id"]).move_ids
+        self.assertEqual(waiting.product_uom_qty, 6)
+        self.assertNotEqual(waiting.state, "assigned", "waits for the receipt")
         order.picking_ids.button_validate()
         order.invalidate_recordset()
         self.assertEqual(order.order_line.qty_received, 6)
-        self.assertTrue(order.tectora_to_forward)
-        action = order.action_tectora_deliver_to_site()
+        self.assertFalse(order.tectora_to_forward, "already on its delivery")
+        waiting._action_assign()
         picking = self.env["stock.picking"].browse(action["res_id"])
         move = picking.move_ids
         self.assertEqual(picking.picking_type_code, "outgoing")
@@ -507,6 +513,8 @@ class TestOrderList(TransactionCase):
             (move.tectora_purchase_line_id, move.product_uom_qty, move.state),
             (order.order_line, 6, "assigned"),
         )
+        with self.assertRaises(UserError, msg="nothing left to put on a delivery"):
+            order.action_tectora_deliver_to_site()
         order.invalidate_recordset()
         self.assertFalse(order.tectora_to_forward, "everything received is on its way")
         self.assertEqual(order.tectora_site_picking_ids, picking)

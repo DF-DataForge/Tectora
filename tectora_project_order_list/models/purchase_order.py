@@ -30,11 +30,12 @@ class PurchaseOrder(models.Model):
         "uitgaande levering naar de werf.",
     )
     tectora_to_forward = fields.Boolean(
-        string="Ontvangen, nog naar de werf",
+        string="Nog naar de werf klaar te zetten",
         compute="_compute_tectora_forwarding",
         search="_search_tectora_to_forward",
-        help="Er is materiaal van een project ontvangen in het magazijn dat "
-        "nog niet op een uitgaande levering naar de werf staat.",
+        help="Er is materiaal van een project besteld (of al ontvangen) in "
+        "het magazijn dat nog niet op een uitgaande levering naar de werf "
+        "staat.",
     )
     tectora_site_picking_ids = fields.Many2many(
         "stock.picking", string="Leveringen naar de werf",
@@ -62,10 +63,10 @@ class PurchaseOrder(models.Model):
         ]).filtered(lambda move: move.picking_type_id.code == "outgoing")
 
     def _tectora_lines_to_forward(self):
-        """``[(purchase line, roof project, quantity)]``: what was received
-        in the warehouse for a project and is not on an outgoing delivery to
-        its site yet, in the product's unit. Lines without a project stay in
-        the warehouse."""
+        """``[(purchase line, roof project, quantity)]``: what was ordered
+        to the warehouse for a project (received or not) and is not on an
+        outgoing delivery to its site yet, in the product's unit. Lines
+        without a project stay in the warehouse."""
         result = []
         for order in self:
             if order.tectora_delivery_flow != "warehouse" or order.state not in ("purchase", "done"):
@@ -79,7 +80,11 @@ class PurchaseOrder(models.Model):
                 if not roof:
                     continue
                 unit = product.uom_id
-                received = line.uom_id._compute_quantity(line.qty_received, unit)
+                # The delivery can be prepared when ordering: it then waits
+                # for the receipt. Received beyond the order goes along too.
+                received = line.uom_id._compute_quantity(
+                    max(line.product_qty, line.qty_received), unit
+                )
                 forwarded = sum(
                     move.uom_id._compute_quantity(move.product_uom_qty, unit)
                     for move in moves if move.tectora_purchase_line_id == line
@@ -89,7 +94,7 @@ class PurchaseOrder(models.Model):
                     result.append((line, roof, rest))
         return result
 
-    @api.depends("order_line.qty_received", "state", "picking_type_id")
+    @api.depends("order_line.qty_received", "order_line.product_qty", "state", "picking_type_id")
     def _compute_tectora_forwarding(self):
         for order in self:
             pickings = order._tectora_site_moves().picking_id
@@ -111,16 +116,17 @@ class PurchaseOrder(models.Model):
         return [("id", "in" if positive else "not in", orders.ids)]
 
     def action_tectora_deliver_to_site(self):
-        """What these orders received in the warehouse goes on to the site:
-        per roof project it is put on the project's open outgoing delivery (a
-        new one when there is none), from the warehouse that received it. A
-        second click takes only what was received since."""
+        """What these orders bring to the warehouse goes on to the site: per
+        roof project it is put on the project's open outgoing delivery (a new
+        one when there is none), from the warehouse that receives it. Before
+        the receipt the delivery waits for the stock; a second click takes
+        only what was added to the order since."""
         to_forward = self._tectora_lines_to_forward()
         if not to_forward:
             raise UserError(self.env._(
-                "Er is niets om naar de werf te leveren: van een order met "
-                "levering aan het magazijn gaat mee wat ontvangen is voor een "
-                "project en nog niet op een uitgaande levering staat."
+                "Er is niets om naar de werf te leveren: van een bevestigde "
+                "order met levering aan het magazijn gaat mee wat voor een "
+                "project besteld is en nog niet op een uitgaande levering staat."
             ))
         Picking = self.env["stock.picking"]
         Move = self.env["stock.move"]
@@ -154,7 +160,7 @@ class PurchaseOrder(models.Model):
                 lambda move: move.tectora_purchase_line_id.order_id == order
             ).picking_id
             order.message_post(body=self.env._(
-                "Ontvangen materiaal op levering naar de werf: %s.",
+                "Materiaal van deze order op levering naar de werf: %s.",
                 ", ".join(order_pickings.mapped("name")),
             ))
         return moves.picking_id._tectora_site_action()
